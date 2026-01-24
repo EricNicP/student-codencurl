@@ -6,11 +6,41 @@ import { ActivityEvent } from "@/lib/types"
 import { onValue, ref, query, orderByChild, equalTo } from "firebase/database"
 import React, { useEffect, useState, Suspense } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from "@/components/ui/skeleton"
-import { FileText, ListFilter } from "lucide-react"
+import { FileText, ListFilter, Paperclip } from "lucide-react"
 import { useSearchParams } from "next/navigation"
+import { Button } from "@/components/ui/button"
+
+function ActivityCardSkeleton() {
+    return (
+        <Card>
+            <CardHeader>
+                <div className="flex justify-between items-start">
+                    <div>
+                        <Skeleton className="h-6 w-48 mb-2" />
+                        <Skeleton className="h-4 w-32" />
+                    </div>
+                    <Skeleton className="h-6 w-20 rounded-full" />
+                </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="space-y-2">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-5/6" />
+                </div>
+                <div className="space-y-2">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-4 w-1/2" />
+                </div>
+                <div>
+                    <Skeleton className="h-10 w-40" />
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
 
 function ActivitiesContent() {
   const { user } = useAuth()
@@ -48,91 +78,97 @@ function ActivitiesContent() {
   }, [user, category]);
 
   return (
-    <div className="container mx-auto">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl font-headline flex items-center gap-2">
-            <ListFilter className="w-6 h-6" />
-            {category ? `${category}` : 'All Activities'}
-          </CardTitle>
-          <CardDescription>
-            {category ? `A list of your activities under the "${category}" category.` : 'A list of all your submitted activities.'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="space-y-2">
-                <Skeleton className="h-12 w-full" />
-                <Skeleton className="h-16 w-full" />
-                <Skeleton className="h-16 w-full" />
+    <div className="container mx-auto space-y-6">
+        <div className="flex items-start md:items-center gap-4">
+            <ListFilter className="w-8 h-8 flex-shrink-0" />
+            <div>
+                <h1 className="text-2xl font-headline font-bold">
+                    {category ? `${category}` : 'All Activities'}
+                </h1>
+                <p className="text-muted-foreground">
+                    {category ? `A list of your activities under the "${category}" category.` : 'A list of all your submitted activities.'}
+                </p>
             </div>
-          ) : activities.length > 0 ? (
-            <div className="border rounded-md">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Activity</TableHead>
-                    <TableHead className="hidden md:table-cell">Type</TableHead>
-                    <TableHead className="hidden md:table-cell">Date</TableHead>
-                    <TableHead className="text-right">Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {activities.map((activity) => (
-                    <TableRow key={activity.id}>
-                      <TableCell>
-                          <div className="font-medium">{activity.title}</div>
-                          <div className="text-sm text-muted-foreground line-clamp-1">{activity.description}</div>
-                      </TableCell>
-                       <TableCell className="hidden md:table-cell">
-                          {activity.type}
-                      </TableCell>
-                      <TableCell className="hidden md:table-cell">
-                          {activity.date}
-                      </TableCell>
-                      <TableCell className="text-right">
-                          <Badge
-                          variant={activity.status === 'Verified' ? 'success' : 'secondary'}
-                          >
-                          {activity.status}
-                          </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+        </div>
+
+        {loading ? (
+            <div className="space-y-4">
+                <ActivityCardSkeleton />
+                <ActivityCardSkeleton />
             </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed rounded-lg">
-              <FileText className="w-16 h-16 text-muted-foreground" />
-              <h3 className="mt-4 text-lg font-semibold">No Activities Found</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {category ? `You haven't submitted any activities in the "${category}" category yet.` : `You haven't submitted any activities yet.`}
-              </p>
+        ) : activities.length > 0 ? (
+            <div className="space-y-4">
+                {activities.map((activity) => (
+                    <Card key={activity.id}>
+                        <CardHeader>
+                            <div className="flex justify-between items-start gap-4">
+                                <div className="space-y-1">
+                                    <CardTitle>{activity.title}</CardTitle>
+                                    <CardDescription>{activity.type} &middot; {new Date(activity.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</CardDescription>
+                                </div>
+                                <Badge variant={activity.status === 'Verified' ? 'success' : 'secondary'} className="flex-shrink-0">
+                                    {activity.status}
+                                </Badge>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <p className="text-sm text-muted-foreground">{activity.description}</p>
+                            
+                            <div className="text-sm border-t pt-4">
+                                <h4 className="font-semibold mb-1">Location</h4>
+                                {activity.locationType === 'outside' ? (
+                                    <p className="text-muted-foreground">{activity.institutionName} - {activity.place}</p>
+                                ) : (
+                                    <p className="text-muted-foreground">Organized by College</p>
+                                )}
+                            </div>
+                            
+                            {activity.certificateUrl && (
+                                <div className="border-t pt-4">
+                                    <h4 className="font-semibold mb-2">Certificate</h4>
+                                    <Button asChild variant="outline">
+                                        <a href={activity.certificateUrl} target="_blank" rel="noopener noreferrer">
+                                            <Paperclip className="mr-2 h-4 w-4" />
+                                            View Certificate
+                                        </a>
+                                    </Button>
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                ))}
             </div>
-          )}
-        </CardContent>
-      </Card>
+        ) : (
+            <Card>
+                <CardContent className="p-12">
+                    <div className="flex flex-col items-center justify-center text-center">
+                        <FileText className="w-16 h-16 text-muted-foreground" />
+                        <h3 className="mt-4 text-lg font-semibold">No Activities Found</h3>
+                        <p className="mt-2 text-sm text-muted-foreground">
+                            {category ? `You haven't submitted any activities in the "${category}" category yet.` : `You haven't submitted any activities yet.`}
+                        </p>
+                    </div>
+                </CardContent>
+            </Card>
+        )}
     </div>
   )
 }
 
 function ActivitiesPageSkeleton() {
     return (
-        <div className="container mx-auto">
-            <Card>
-                <CardHeader>
-                    <Skeleton className="w-1/2 h-8" />
-                    <Skeleton className="w-2/3 h-5 mt-2" />
-                </CardHeader>
-                <CardContent>
-                    <div className="space-y-2">
-                        <Skeleton className="h-12 w-full" />
-                        <Skeleton className="h-16 w-full" />
-                        <Skeleton className="h-16 w-full" />
-                    </div>
-                </CardContent>
-            </Card>
+        <div className="container mx-auto space-y-6">
+            <div className="flex items-center gap-4">
+                <Skeleton className="w-8 h-8" />
+                <div>
+                    <Skeleton className="h-8 w-48" />
+                    <Skeleton className="h-5 w-64 mt-2" />
+                </div>
+            </div>
+             <div className="space-y-4">
+                <ActivityCardSkeleton />
+                <ActivityCardSkeleton />
+            </div>
         </div>
     )
 }
