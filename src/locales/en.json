@@ -1,3 +1,4 @@
+
 {
   "welcome_back": "Welcome Back",
   "login_description": "Enter your credentials to access your account",
@@ -155,5 +156,14 @@
   "copy_summary": "Copy Summary",
   "toast_summary_copied_title": "Summary Copied!",
   "toast_summary_gen_failed_title": "Summary Generation Failed",
-  "toast_summary_gen_failed_desc": "Could not generate a summary at this time."
+  "toast_summary_gen_failed_desc": "Could not generate a summary at this time.",
+  "career_advisor": "Career Advisor",
+  "career_advisor_desc": "Get personalized career suggestions from our AI based on your profile, activities, and academic performance.",
+  "get_career_suggestions": "Get Career Suggestions",
+  "generating_suggestions": "Generating Suggestions...",
+  "here_are_your_suggestions": "Here are your personalized suggestions:",
+  "suggested_next_steps": "Suggested Next Steps",
+  "toast_career_data_error_desc": "Could not load your profile data to generate suggestions. Please try again.",
+  "toast_career_gen_failed_title": "Suggestion Generation Failed",
+  "toast_career_gen_failed_desc": "Could not generate career suggestions at this time."
 }

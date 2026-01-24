@@ -1,3 +1,4 @@
+
 export interface UserProfile {
   uid: string;
   fullName: string;
@@ -46,4 +47,10 @@ export interface UpcomingEvent {
   type: string;
   keywords: string[];
   image: string;
+}
+
+export interface CareerSuggestion {
+  title: string;
+  description: string;
+  nextSteps: string[];
 }

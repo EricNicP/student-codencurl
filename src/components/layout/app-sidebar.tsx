@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -7,7 +8,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
-import { BookUser, FilePlus2, LayoutDashboard, User, GraduationCap, ClipboardCheck, ListChecks, CalendarDays } from 'lucide-react';
+import { BookUser, FilePlus2, LayoutDashboard, User, GraduationCap, ClipboardCheck, ListChecks, CalendarDays, Briefcase } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -19,6 +20,7 @@ const menuItems = [
   { href: '/events', label: 'upcoming_events', icon: CalendarDays },
   { href: '/activities', label: 'my_activities', icon: ListChecks },
   { href: '/submit-activity', label: 'submit_activity', icon: FilePlus2 },
+  { href: '/career', label: 'career_advisor', icon: Briefcase },
   { href: '/profile', label: 'profile', icon: User },
 ];
 

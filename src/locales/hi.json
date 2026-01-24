@@ -1,3 +1,4 @@
+
 {
   "welcome_back": "वापसी पर स्वागत है",
   "login_description": "अपने खाते तक पहुंचने के लिए अपनी क्रेडेंशियल दर्ज करें",
@@ -155,5 +156,14 @@
   "copy_summary": "सारांश कॉपी करें",
   "toast_summary_copied_title": "सारांश कॉपी किया गया!",
   "toast_summary_gen_failed_title": "सारांश बनाने में विफल",
-  "toast_summary_gen_failed_desc": "इस समय सारांश नहीं बनाया जा सका।"
+  "toast_summary_gen_failed_desc": "इस समय सारांश नहीं बनाया जा सका।",
+  "career_advisor": "करियर सलाहकार",
+  "career_advisor_desc": "अपनी प्रोफ़ाइल, गतिविधियों और शैक्षणिक प्रदर्शन के आधार पर हमारे एआई से व्यक्तिगत करियर सुझाव प्राप्त करें।",
+  "get_career_suggestions": "करियर सुझाव प्राप्त करें",
+  "generating_suggestions": "सुझाव उत्पन्न हो रहे हैं...",
+  "here_are_your_suggestions": "यहां आपके व्यक्तिगत सुझाव दिए गए हैं:",
+  "suggested_next_steps": "सुझाए गए अगले चरण",
+  "toast_career_data_error_desc": "सुझाव उत्पन्न करने के लिए आपका प्रोफ़ाइल डेटा लोड नहीं किया जा सका। कृपया पुनः प्रयास करें।",
+  "toast_career_gen_failed_title": "सुझाव बनाने में विफल",
+  "toast_career_gen_failed_desc": "इस समय करियर सुझाव नहीं बनाए जा सके।"
 }

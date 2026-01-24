@@ -1,4 +1,6 @@
+
 'use server';
 // Flows will be imported for their side effects in this file.
 import '@/ai/flows/attendance-predictor-flow';
 import '@/ai/flows/achievement-summarizer-flow';
+import '@/ai/flows/career-recommender-flow';
