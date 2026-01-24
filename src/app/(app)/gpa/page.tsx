@@ -30,7 +30,7 @@ const gpaFormSchema = z.object({
   gpa: z.coerce
     .number({ invalid_type_error: "GPA must be a number." })
     .min(0, { message: "GPA must be at least 0." })
-    .max(4, { message: "GPA cannot be greater than 4." }),
+    .max(10, { message: "GPA cannot be greater than 10." }),
 })
 
 export default function GpaPage() {
