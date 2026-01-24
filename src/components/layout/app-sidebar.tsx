@@ -42,7 +42,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarMenu>
         {menuItems.map((item) => (
-          <SidebarMenuItem key={item.href}>
+          <SidebarMenuItem key={item.href} className="border-b border-sidebar-border last:border-b-0">
             <SidebarMenuButton
               asChild
               isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
