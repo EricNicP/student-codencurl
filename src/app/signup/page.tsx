@@ -66,8 +66,8 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-background to-secondary p-4">
-      <Card className="w-full max-w-md">
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-background via-secondary/20 to-background p-4">
+      <Card className="w-full max-w-md border-primary/20 shadow-lg shadow-primary/10">
         <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
                 <div className="p-3 border rounded-full bg-primary/10 text-primary">
@@ -87,7 +87,7 @@ export default function SignUpPage() {
                   <FormItem>
                     <FormLabel>Full Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Jane Doe" {...field} />
+                      <Input type="text" placeholder="Jane Doe" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -139,7 +139,7 @@ export default function SignUpPage() {
                   <FormItem>
                     <FormLabel>Interests</FormLabel>
                     <FormControl>
-                      <Input placeholder="Data Science, Photography" {...field} />
+                      <Input type="text" placeholder="Data Science, Photography" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

@@ -146,7 +146,7 @@ export default function DashboardPage() {
                     ) : (
                         <>
                         <Link href="/gpa">
-                            <Card className="h-full hover:border-primary transition-colors">
+                            <Card className="h-full hover:border-primary hover:-translate-y-1 transition-all duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                                     <CardTitle className="text-sm font-medium">GPA</CardTitle>
                                     <GraduationCap className="h-4 w-4 text-muted-foreground" />
@@ -158,7 +158,7 @@ export default function DashboardPage() {
                             </Card>
                         </Link>
                         <Link href="/attendance">
-                            <Card className="h-full hover:border-primary transition-colors">
+                            <Card className="h-full hover:border-primary hover:-translate-y-1 transition-all duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                                     <CardTitle className="text-sm font-medium">Attendance</CardTitle>
                                     <ClipboardCheck className="h-4 w-4 text-muted-foreground" />
@@ -187,7 +187,7 @@ export default function DashboardPage() {
                     ) : upcomingEvents.length > 0 ? (
                         upcomingEvents.map(event => (
                             <Link key={event.id} href={`/events/${event.id}`}>
-                                <Card className="overflow-hidden h-full group hover:border-primary transition-colors">
+                                <Card className="overflow-hidden h-full group hover:border-primary group-hover:shadow-primary/20 group-hover:shadow-lg group-hover:-translate-y-1 transition-all duration-300">
                                     <div className="relative w-full h-24">
                                         <Image src={event.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='} alt={event.title} layout="fill" objectFit="cover" className="group-hover:scale-105 transition-transform" />
                                     </div>
@@ -221,7 +221,7 @@ export default function DashboardPage() {
                     ) : (
                         eventCategories.map(category => (
                             <Link key={category.name} href={`/activities?category=${encodeURIComponent(category.name)}`}>
-                                <Card className="h-full hover:border-primary transition-colors">
+                                <Card className="h-full hover:border-primary hover:-translate-y-1 transition-all duration-300">
                                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                                         <CardTitle className="text-sm font-medium">{category.name}</CardTitle>
                                         <category.icon className="h-4 w-4 text-muted-foreground" />
