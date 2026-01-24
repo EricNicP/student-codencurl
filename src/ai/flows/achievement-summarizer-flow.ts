@@ -47,17 +47,17 @@ const prompt = ai.definePrompt({
 
       Student Profile:
       \`\`\`json
-      {{{JSONstringify profile}}}
+      {{{json profile}}}
       \`\`\`
 
       Submitted Activities:
       \`\`\`json
-      {{{JSONstringify activities}}}
+      {{{json activities}}}
       \`\`\`
 
       GPA Records:
       \`\`\`json
-      {{{JSONstringify gpaRecords}}}
+      {{{json gpaRecords}}}
       \`\`\`
 
       Overall Attendance: {{overallAttendance}}%
