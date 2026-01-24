@@ -19,7 +19,7 @@ import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_FILE_SIZE = 15 * 1024 * 1024; // 15MB
 const ACCEPTED_FILE_TYPES = ["image/jpeg", "image/png", "application/pdf"];
 
 const formSchema = z.object({
@@ -32,10 +32,11 @@ const formSchema = z.object({
   }),
   institutionName: z.string().optional(),
   place: z.string().optional(),
-  certificate: z.any().optional()
-    .refine((files) => !files || files.length === 0 || files[0].size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
+  certificate: z.any()
+    .refine((files) => files?.length === 1, "Certificate proof is required.")
+    .refine((files) => files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 15MB.`)
     .refine(
-      (files) => !files || files.length === 0 || ACCEPTED_FILE_TYPES.includes(files[0].type),
+      (files) => ACCEPTED_FILE_TYPES.includes(files?.[0]?.type),
       "Only .jpg, .png, and .pdf files are accepted."
     ),
 }).superRefine((data, ctx) => {
@@ -294,7 +295,7 @@ export default function SubmitActivityPage() {
                 name="certificate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Certificate Proof (Optional)</FormLabel>
+                    <FormLabel>Certificate Proof</FormLabel>
                     <FormControl>
                       <Input
                         type="file"
@@ -303,7 +304,7 @@ export default function SubmitActivityPage() {
                       />
                     </FormControl>
                     <FormDescription>
-                      Upload a PDF, PNG, or JPG file. Max size: 5MB.
+                      Upload a PDF, PNG, or JPG file. Max size: 15MB.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
