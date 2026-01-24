@@ -70,18 +70,18 @@ export function AppHeader() {
 
   return (
     <header className="sticky top-0 z-10 flex items-center h-16 px-4 border-b border-sidebar-border bg-header sm:px-6">
-      {isMobile && <SidebarTrigger />}
+      {isMobile && <SidebarTrigger className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" />}
       <div className="flex-1" />
       <div className="flex items-center gap-2">
         {showSeedButton && (
-            <Button variant="ghost" size="icon" onClick={handleSeed} aria-label="Seed Database">
+            <Button variant="ghost" size="icon" onClick={handleSeed} aria-label="Seed Database" className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
             <CloudUpload className="w-5 h-5" />
             </Button>
         )}
         <ThemeToggle />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
               <Globe className="h-[1.2rem] w-[1.2rem]" />
               <span className="sr-only">Change language</span>
             </Button>
