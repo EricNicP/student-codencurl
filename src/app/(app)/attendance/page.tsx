@@ -10,12 +10,21 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ClipboardCheck } from "lucide-react"
 import { Progress } from "@/components/ui/progress"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+
+const monthOrder = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+type GroupedAttendance = {
+  [year: number]: {
+    [month: string]: Attendance[]
+  }
+}
 
 export default function AttendancePage() {
   const { user } = useAuth()
-  const [attendanceRecords, setAttendanceRecords] = useState<Attendance[]>([])
+  const [rawRecords, setRawRecords] = useState<Attendance[]>([])
   const [loading, setLoading] = useState(true)
-  const [overallAttendance, setOverallAttendance] = useState<number | null>(null)
 
   useEffect(() => {
     if (!user?.uid) {
@@ -31,25 +40,35 @@ export default function AttendancePage() {
         const attendanceList: Attendance[] = Object.entries(data).map(([id, value]) => ({
           id,
           ...(value as Omit<Attendance, 'id'>),
-        })).sort((a, b) => a.course.localeCompare(b.course));
-        setAttendanceRecords(attendanceList)
-
-        if (attendanceList.length > 0) {
-            const totalPercentage = attendanceList.reduce((acc, record) => acc + record.percentage, 0);
-            const averagePercentage = totalPercentage / attendanceList.length;
-            setOverallAttendance(Math.round(averagePercentage));
-        } else {
-            setOverallAttendance(0);
-        }
+        }));
+        setRawRecords(attendanceList)
       } else {
-        setAttendanceRecords([])
-        setOverallAttendance(0)
+        setRawRecords([])
       }
       setLoading(false)
     }, () => setLoading(false))
 
     return () => unsubscribe()
   }, [user])
+
+  const overallAttendance = rawRecords.length > 0
+    ? Math.round(rawRecords.reduce((acc, r) => acc + r.percentage, 0) / rawRecords.length)
+    : 0;
+
+  const groupedData: GroupedAttendance = rawRecords.reduce((acc, record) => {
+    const { year, month } = record;
+    if (!acc[year]) {
+      acc[year] = {};
+    }
+    if (!acc[year][month]) {
+      acc[year][month] = [];
+    }
+    acc[year][month].push(record);
+    return acc;
+  }, {} as GroupedAttendance);
+
+  const years = Object.keys(groupedData).sort((a,b) => Number(b) - Number(a));
+
 
   if (loading) {
     return (
@@ -61,9 +80,12 @@ export default function AttendancePage() {
           </CardHeader>
           <CardContent className="space-y-4">
              <Skeleton className="w-full h-24" />
+             <div className="border-b">
+                <Skeleton className="w-48 h-10" />
+             </div>
              <Skeleton className="w-full h-12 mt-6" />
-             <Skeleton className="w-full h-16" />
-             <Skeleton className="w-full h-16" />
+             <Skeleton className="w-full h-12" />
+             <Skeleton className="w-full h-12" />
           </CardContent>
         </Card>
       </div>
@@ -78,10 +100,10 @@ export default function AttendancePage() {
             <ClipboardCheck className="w-6 h-6" />
             Attendance Records
           </CardTitle>
-          <CardDescription>Your overall attendance and a course-wise breakdown.</CardDescription>
+          <CardDescription>Your overall attendance and a course-wise monthly breakdown.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          {attendanceRecords.length > 0 ? (
+          {rawRecords.length > 0 ? (
             <>
               <Card className="bg-primary/10">
                 <CardHeader>
@@ -89,43 +111,68 @@ export default function AttendancePage() {
                 </CardHeader>
                 <CardContent>
                     <div className="flex items-center gap-4">
-                        <p className="text-4xl font-bold text-primary">{overallAttendance !== null ? `${overallAttendance}%` : 'N/A'}</p>
-                        <Progress value={overallAttendance ?? 0} className="w-full" />
+                        <p className="text-4xl font-bold text-primary">{overallAttendance}%</p>
+                        <Progress value={overallAttendance} className="w-full" />
                     </div>
-                     <p className="text-xs text-muted-foreground mt-2">This is the average attendance across all your courses.</p>
+                     <p className="text-xs text-muted-foreground mt-2">This is the average attendance across all your courses and months.</p>
                 </CardContent>
               </Card>
               
-              <div>
-                <h3 className="text-lg font-semibold mb-4">Course Breakdown</h3>
-                <div className="border rounded-md">
-                    <Table>
-                        <TableHeader>
-                        <TableRow>
-                            <TableHead className="w-[40%]">Course</TableHead>
-                            <TableHead>Attended</TableHead>
-                            <TableHead>Total</TableHead>
-                            <TableHead className="w-[30%] text-right">Attendance</TableHead>
-                        </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                        {attendanceRecords.map(record => (
-                            <TableRow key={record.id}>
-                            <TableCell className="font-medium">{record.course}</TableCell>
-                            <TableCell>{record.present}</TableCell>
-                            <TableCell>{record.total}</TableCell>
-                            <TableCell className="text-right">
-                                <div className="flex items-center justify-end gap-3">
-                                    <span className="font-semibold">{record.percentage}%</span>
-                                    <Progress value={record.percentage} className="h-2 w-20" />
-                                </div>
-                            </TableCell>
-                            </TableRow>
-                        ))}
-                        </TableBody>
-                    </Table>
-                </div>
-              </div>
+              <Tabs defaultValue={years[0]} className="w-full">
+                <TabsList>
+                    {years.map(year => (
+                        <TabsTrigger key={year} value={year}>{year}</TabsTrigger>
+                    ))}
+                </TabsList>
+
+                {years.map(year => (
+                    <TabsContent key={year} value={year}>
+                        <Accordion type="single" collapsible className="w-full">
+                           {Object.keys(groupedData[Number(year)]).sort((a,b) => monthOrder.indexOf(b) - monthOrder.indexOf(a)).map(month => {
+                                const monthRecords = groupedData[Number(year)][month];
+                                const monthAverage = Math.round(monthRecords.reduce((acc, r) => acc + r.percentage, 0) / monthRecords.length);
+                                return (
+                                <AccordionItem key={month} value={month}>
+                                    <AccordionTrigger>
+                                        <div className="flex justify-between w-full pr-4">
+                                            <span>{month}</span>
+                                            <span className="text-muted-foreground">{monthAverage}% Avg</span>
+                                        </div>
+                                    </AccordionTrigger>
+                                    <AccordionContent>
+                                        <Table>
+                                            <TableHeader>
+                                                <TableRow>
+                                                    <TableHead className="w-[40%]">Course</TableHead>
+                                                    <TableHead>Attended</TableHead>
+                                                    <TableHead>Total</TableHead>
+                                                    <TableHead className="w-[30%] text-right">Attendance</TableHead>
+                                                </TableRow>
+                                            </TableHeader>
+                                            <TableBody>
+                                                {monthRecords.map(record => (
+                                                <TableRow key={record.id}>
+                                                    <TableCell className="font-medium">{record.course}</TableCell>
+                                                    <TableCell>{record.present}</TableCell>
+                                                    <TableCell>{record.total}</TableCell>
+                                                    <TableCell className="text-right">
+                                                        <div className="flex items-center justify-end gap-3">
+                                                            <span className="font-semibold">{record.percentage}%</span>
+                                                            <Progress value={record.percentage} className="h-2 w-20" />
+                                                        </div>
+                                                    </TableCell>
+                                                </TableRow>
+                                                ))}
+                                            </TableBody>
+                                        </Table>
+                                    </AccordionContent>
+                                </AccordionItem>
+                                )
+                           })}
+                        </Accordion>
+                    </TabsContent>
+                ))}
+              </Tabs>
             </>
           ) : (
             <div className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed rounded-lg">

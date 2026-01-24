@@ -60,14 +60,35 @@ const sampleGpaData = {
     'gpa-2': { gpa: 9.2, semester: 'Spring 2024' },
 };
 
-const sampleAttendanceData = {
-    'att-1': { course: 'Advanced Web Topics', percentage: 95, present: 38, total: 40 },
-    'att-2': { course: 'Data Structures & Algorithms', percentage: 90, present: 36, total: 40 },
-    'att-3': { course: 'Cloud Computing', percentage: 100, present: 15, total: 15 },
-    'att-4': { course: 'Mobile Development', percentage: 88, present: 22, total: 25 },
-};
-
 export async function seedDatabase(uid: string) {
+    const fixedSubjects = ['Data Structures', 'Algorithms', 'Web Development', 'Cloud Computing'];
+    const sampleAttendanceData: { [key: string]: any } = {};
+    const currentYear = new Date().getFullYear();
+    const previousYear = currentYear - 1;
+    const years = [previousYear, currentYear];
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    let recordId = 1;
+    years.forEach(year => {
+        const monthLimit = year === currentYear ? new Date().getMonth() : 11;
+        for (let i = 0; i <= monthLimit; i++) {
+            const month = months[i];
+            fixedSubjects.forEach(subject => {
+                const total = 20; // Mock total classes in a month
+                const present = Math.floor(Math.random() * 8) + 13; // Randomly present between 13 and 20
+                const percentage = Math.round((present / total) * 100);
+                sampleAttendanceData[`att-${recordId++}`] = {
+                    course: subject,
+                    year: year,
+                    month: month,
+                    present: present,
+                    total: total,
+                    percentage: percentage,
+                };
+            });
+        }
+    });
+
     try {
         // Global data that all users can see
         await set(ref(db, 'events'), sampleEvents);

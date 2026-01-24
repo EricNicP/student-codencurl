@@ -30,6 +30,8 @@ export interface Attendance {
   percentage: number;
   present: number;
   total: number;
+  year: number;
+  month: string;
 }
 
 export interface UpcomingEvent {
