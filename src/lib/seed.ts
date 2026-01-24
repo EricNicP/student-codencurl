@@ -89,6 +89,40 @@ export async function seedDatabase(uid: string) {
         }
     });
 
+    const today = new Date();
+    const examDatePanic = new Date(today);
+    examDatePanic.setDate(today.getDate() + 10);
+
+    const examDateNormal = new Date(today);
+    examDateNormal.setDate(today.getDate() + 25);
+
+    const sampleExams = {
+        'exam-1': {
+            course: 'Data Structures',
+            date: examDatePanic.toISOString().split('T')[0],
+            syllabus: [
+                { id: 'ds-1', name: 'Arrays and Strings', weightage: 15, priority: 'High', status: 'Completed' },
+                { id: 'ds-2', name: 'Linked Lists', weightage: 20, priority: 'High', status: 'In Progress' },
+                { id: 'ds-3', name: 'Stacks and Queues', weightage: 15, priority: 'Medium', status: 'Not Started' },
+                { id: 'ds-4', name: 'Trees and Graphs', weightage: 30, priority: 'High', status: 'Not Started' },
+                { id: 'ds-5', name: 'Hash Tables', weightage: 10, priority: 'Medium', status: 'Completed' },
+                { id: 'ds-6', name: 'Heaps', weightage: 10, priority: 'Low', status: 'Not Started' },
+            ]
+        },
+        'exam-2': {
+            course: 'Web Development',
+            date: examDateNormal.toISOString().split('T')[0],
+            syllabus: [
+                { id: 'wd-1', name: 'HTML & CSS', weightage: 10, priority: 'High', status: 'Completed' },
+                { id: 'wd-2', name: 'JavaScript Fundamentals', weightage: 20, priority: 'High', status: 'Completed' },
+                { id: 'wd-3', name: 'React Basics', weightage: 25, priority: 'High', status: 'In Progress' },
+                { id: 'wd-4', name: 'State Management', weightage: 20, priority: 'Medium', status: 'Not Started' },
+                { id: 'wd-5', name: 'Next.js Routing', weightage: 15, priority: 'High', status: 'Not Started' },
+                { id: 'wd-6', name: 'Firebase Integration', weightage: 10, priority: 'Low', status: 'Not Started' },
+            ]
+        }
+    };
+
     try {
         // Global data that all users can see
         await set(ref(db, 'events'), sampleEvents);
@@ -96,6 +130,7 @@ export async function seedDatabase(uid: string) {
         // User-specific data
         await set(ref(db, `users/${uid}/gpa`), sampleGpaData);
         await set(ref(db, `users/${uid}/attendance`), sampleAttendanceData);
+        await set(ref(db, `users/${uid}/exams`), sampleExams);
         
         console.log(`Database seeded successfully for user ${uid}!`);
     } catch (error) {

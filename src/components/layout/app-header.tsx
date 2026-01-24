@@ -50,6 +50,8 @@ export function AppHeader() {
         title: t('toast_db_seed_success_title'),
         description: t('toast_db_seed_success_desc'),
       });
+      // A simple way to refresh the data on the current page
+      router.refresh();
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -64,12 +66,14 @@ export function AppHeader() {
     return name.split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase();
   };
 
+  const showSeedButton = ['/attendance', '/gpa', '/exams'].includes(pathname);
+
   return (
     <header className="sticky top-0 z-10 flex items-center h-16 px-4 border-b bg-sidebar sm:px-6">
       {isMobile && <SidebarTrigger />}
       <div className="flex-1" />
       <div className="flex items-center gap-2">
-        {pathname === '/attendance' && (
+        {showSeedButton && (
             <Button variant="ghost" size="icon" onClick={handleSeed} aria-label="Seed Database">
             <CloudUpload className="w-5 h-5" />
             </Button>

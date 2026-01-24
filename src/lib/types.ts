@@ -54,3 +54,31 @@ export interface CareerSuggestion {
   description: string;
   nextSteps: string[];
 }
+
+export interface SyllabusTopic {
+  id: string;
+  name: string;
+  weightage: number;
+  priority: 'High' | 'Medium' | 'Low';
+  status: 'Not Started' | 'In Progress' | 'Completed';
+}
+
+export interface Exam {
+  id: string;
+  course: string;
+  date: string;
+  syllabus: SyllabusTopic[];
+}
+
+export interface StudySession {
+  day: string;
+  topics: string[];
+  duration: string;
+}
+
+export interface StudyPlan {
+  mode: 'Normal' | 'Panic';
+  title: string;
+  summary: string;
+  studyPlan: StudySession[];
+}
