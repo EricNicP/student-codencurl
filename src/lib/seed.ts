@@ -55,21 +55,24 @@ const sampleEvents = {
     },
 };
 
-const sampleGpa = {
-    'gpa-1': { email: 'student@example.com', gpa: 3.8, semester: 'Fall 2023' },
-    'gpa-2': { email: 'student@example.com', gpa: 3.9, semester: 'Spring 2024' },
-};
+const createSampleGpa = (email: string) => ({
+    'gpa-1': { email: email, gpa: 3.8, semester: 'Fall 2023' },
+    'gpa-2': { email: email, gpa: 3.9, semester: 'Spring 2024' },
+});
 
-const sampleAttendance = {
-    'att-1': { email: 'student@example.com', percentage: 95, present: 38, total: 40 },
-};
+const createSampleAttendance = (email: string) => ({
+    'att-1': { email: email, percentage: 95, present: 38, total: 40 },
+});
 
-export async function seedDatabase() {
+export async function seedDatabase(userEmail: string) {
+    const sampleGpa = createSampleGpa(userEmail);
+    const sampleAttendance = createSampleAttendance(userEmail);
+
     try {
         await set(ref(db, 'events'), sampleEvents);
         await set(ref(db, 'gpa'), sampleGpa);
         await set(ref(db, 'attendance'), sampleAttendance);
-        console.log('Database seeded successfully!');
+        console.log(`Database seeded successfully for ${userEmail}!`);
     } catch (error) {
         console.error('Error seeding database:', error);
         throw error;

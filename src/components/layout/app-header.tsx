@@ -32,11 +32,19 @@ export function AppHeader() {
   };
 
   const handleSeed = async () => {
+    if (!user?.email) {
+      toast({
+        variant: "destructive",
+        title: "Authentication Error",
+        description: "You must be logged in to seed the database.",
+      });
+      return;
+    }
     try {
-      await seedDatabase();
+      await seedDatabase(user.email);
       toast({
         title: 'Database Seeded',
-        description: 'Sample data has been added to Firebase.',
+        description: 'Sample data has been added for your account.',
       });
     } catch (error: any) {
       toast({
