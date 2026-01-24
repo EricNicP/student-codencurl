@@ -34,10 +34,10 @@ const formSchema = z.object({
   institutionName: z.string().optional(),
   place: z.string().optional(),
   certificate: z.any()
-    .refine((files) => files?.length === 1, "Certificate proof is required.")
-    .refine((files) => files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 15MB.`)
+    .refine((file) => file, "Certificate proof is required.")
+    .refine((file) => file?.size <= MAX_FILE_SIZE, `Max file size is 15MB.`)
     .refine(
-      (files) => ACCEPTED_FILE_TYPES.includes(files?.[0]?.type),
+      (file) => ACCEPTED_FILE_TYPES.includes(file?.type),
       "Only .jpg, .png, and .pdf files are accepted."
     ),
 }).superRefine((data, ctx) => {
@@ -100,7 +100,7 @@ export default function SubmitActivityPage() {
 
     try {
       let certificateUrl: string | undefined = undefined;
-      const certificateFile = values.certificate?.[0];
+      const certificateFile = values.certificate;
 
       if (certificateFile) {
         const filePath = `certificates/${user.uid}/${Date.now()}-${certificateFile.name}`;
@@ -302,7 +302,7 @@ export default function SubmitActivityPage() {
                       <Input
                         type="file"
                         accept=".pdf, image/png, image/jpeg"
-                        onChange={(e) => field.onChange(e.target.files)}
+                        onChange={(e) => field.onChange(e.target.files ? e.target.files[0] : undefined)}
                       />
                     </FormControl>
                     <FormDescription>
