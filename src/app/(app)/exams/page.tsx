@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useMemo } from 'react';
@@ -22,7 +21,7 @@ import { Timer, Siren, Sparkles, Loader2, BookOpen, CheckCircle } from 'lucide-r
 function Countdown({ targetDate }: { targetDate: string }) {
     const calculateTimeLeft = () => {
         const difference = +new Date(targetDate) - +new Date();
-        let timeLeft = {};
+        let timeLeft: { [key: string]: number } = {};
 
         if (difference > 0) {
             timeLeft = {
@@ -89,6 +88,65 @@ function ExamCardSkeleton() {
             </CardFooter>
         </Card>
     )
+}
+
+// Extracted ExamCard component to fix hooks order issue
+function ExamCard({ 
+    exam, 
+    onGeneratePlan,
+    isGenerating
+}: { 
+    exam: Exam, 
+    onGeneratePlan: (exam: Exam) => void,
+    isGenerating: boolean 
+}) {
+    const { t } = useLanguage();
+    const daysLeft = differenceInDays(new Date(exam.date), new Date());
+    const isPanicMode = daysLeft <= 14;
+
+    const progress = useMemo(() => {
+        if (!exam.syllabus || exam.syllabus.length === 0) return 0;
+        const completed = exam.syllabus.filter(t => t.status === 'Completed').length;
+        return Math.round((completed / exam.syllabus.length) * 100);
+    }, [exam.syllabus]);
+
+    return (
+        <Card className={isPanicMode ? 'border-destructive' : ''}>
+            <CardHeader>
+                <div className="flex justify-between items-start">
+                    <div>
+                        <CardTitle className="font-headline">{exam.course}</CardTitle>
+                        <CardDescription>{new Date(exam.date).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</CardDescription>
+                    </div>
+                    {isPanicMode && (
+                        <Badge variant="destructive" className="flex items-center gap-1.5">
+                            <Siren className="w-3.5 h-3.5" />
+                            {t('survival_mode_active')}
+                        </Badge>
+                    )}
+                </div>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <Countdown targetDate={exam.date} />
+                <div>
+                    <div className="flex justify-between mb-1 text-sm">
+                        <span className="font-medium text-muted-foreground">{t('syllabus_completion')}</span>
+                        <span className="font-semibold">{progress}%</span>
+                    </div>
+                    <Progress value={progress} />
+                </div>
+            </CardContent>
+            <CardFooter>
+                <Button className="ml-auto" onClick={() => onGeneratePlan(exam)} disabled={isGenerating}>
+                    {isGenerating ? (
+                        <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t('generating_plan')}</>
+                    ) : (
+                        <><Sparkles className="mr-2 h-4 w-4" /> {t('generate_study_plan')}</>
+                    )}
+                </Button>
+            </CardFooter>
+        </Card>
+    );
 }
 
 export default function ExamsPage() {
@@ -162,54 +220,14 @@ export default function ExamsPage() {
                 </div>
             ) : exams.length > 0 ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {exams.map(exam => {
-                        const daysLeft = differenceInDays(new Date(exam.date), new Date());
-                        const isPanicMode = daysLeft <= 14;
-
-                        const progress = useMemo(() => {
-                            if (!exam.syllabus || exam.syllabus.length === 0) return 0;
-                            const completed = exam.syllabus.filter(t => t.status === 'Completed').length;
-                            return Math.round((completed / exam.syllabus.length) * 100);
-                        }, [exam.syllabus]);
-
-                        return (
-                            <Card key={exam.id} className={isPanicMode ? 'border-destructive' : ''}>
-                                <CardHeader>
-                                    <div className="flex justify-between items-start">
-                                        <div>
-                                            <CardTitle className="font-headline">{exam.course}</CardTitle>
-                                            <CardDescription>{new Date(exam.date).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</CardDescription>
-                                        </div>
-                                        {isPanicMode && (
-                                            <Badge variant="destructive" className="flex items-center gap-1.5">
-                                                <Siren className="w-3.5 h-3.5" />
-                                                {t('survival_mode_active')}
-                                            </Badge>
-                                        )}
-                                    </div>
-                                </CardHeader>
-                                <CardContent className="space-y-6">
-                                    <Countdown targetDate={exam.date} />
-                                    <div>
-                                        <div className="flex justify-between mb-1 text-sm">
-                                            <span className="font-medium text-muted-foreground">{t('syllabus_completion')}</span>
-                                            <span className="font-semibold">{progress}%</span>
-                                        </div>
-                                        <Progress value={progress} />
-                                    </div>
-                                </CardContent>
-                                <CardFooter>
-                                    <Button className="ml-auto" onClick={() => handleGeneratePlan(exam)} disabled={isGenerating === exam.id}>
-                                        {isGenerating === exam.id ? (
-                                            <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t('generating_plan')}</>
-                                        ) : (
-                                            <><Sparkles className="mr-2 h-4 w-4" /> {t('generate_study_plan')}</>
-                                        )}
-                                    </Button>
-                                </CardFooter>
-                            </Card>
-                        )
-                    })}
+                    {exams.map(exam => (
+                       <ExamCard 
+                            key={exam.id}
+                            exam={exam}
+                            onGeneratePlan={handleGeneratePlan}
+                            isGenerating={isGenerating === exam.id}
+                       />
+                    ))}
                 </div>
             ) : (
                  <Card>
