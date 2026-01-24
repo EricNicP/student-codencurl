@@ -14,10 +14,12 @@ export interface ActivityEvent {
   date: string;
   description: string;
   status: 'Verified' | 'Not-Verified';
+  image?: string;
+  keywords?: string[];
 }
 
 export interface Gpa {
-  id: string;
+  id:string;
   email: string;
   gpa: number;
   semester: string;
@@ -29,4 +31,14 @@ export interface Attendance {
   percentage: number;
   present: number;
   total: number;
+}
+
+export interface UpcomingEvent {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  type: string;
+  keywords: string[];
+  image: string;
 }

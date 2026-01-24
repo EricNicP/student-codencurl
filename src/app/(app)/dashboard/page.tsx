@@ -5,14 +5,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useAuth } from '@/contexts/AuthContext';
 import { db } from '@/lib/firebase';
-import { ActivityEvent, Gpa, Attendance } from '@/lib/types';
-import { onValue, ref, query, orderByChild, equalTo } from 'firebase/database';
-import { FileText, GraduationCap, ClipboardCheck, Users, Award, Coffee, Trophy, UserCheck, Heart } from 'lucide-react';
+import { ActivityEvent, Gpa, Attendance, UpcomingEvent } from '@/lib/types';
+import { onValue, ref, query, orderByChild, equalTo, limitToFirst } from 'firebase/database';
+import { FileText, GraduationCap, ClipboardCheck, Users, Award, Coffee, Trophy, UserCheck, Heart, CalendarDays, ArrowRight } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Progress } from '@/components/ui/progress';
+import Image from 'next/image';
 
 const eventCategories = [
     { name: "Conferences and workshops", icon: Users },
@@ -29,6 +30,7 @@ export default function DashboardPage() {
   const [gpa, setGpa] = useState<number | null>(null);
   const [attendance, setAttendance] = useState<number | null>(null);
   const [activityCounts, setActivityCounts] = useState<Record<string, number>>({});
+  const [upcomingEvents, setUpcomingEvents] = useState<UpcomingEvent[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -40,15 +42,17 @@ export default function DashboardPage() {
     const refs = {
         activities: ref(db, 'participated_events'),
         gpa: ref(db, 'gpa'),
-        attendance: ref(db, 'attendance')
+        attendance: ref(db, 'attendance'),
+        upcomingEvents: ref(db, 'events'),
     };
 
     const userActivitiesQuery = query(refs.activities, orderByChild('uid'), equalTo(user.uid));
     const userGpaQuery = query(refs.gpa, orderByChild('email'), equalTo(user.email));
     const userAttendanceQuery = query(refs.attendance, orderByChild('email'), equalTo(user.email));
+    const upcomingEventsQuery = query(refs.upcomingEvents, limitToFirst(4));
     
     let loadedCount = 0;
-    const totalToLoad = 3;
+    const totalToLoad = 4;
 
     const checkAllLoaded = () => {
         loadedCount++;
@@ -110,10 +114,21 @@ export default function DashboardPage() {
         checkAllLoaded();
     }, () => checkAllLoaded());
 
+    const unsubUpcomingEvents = onValue(upcomingEventsQuery, (snapshot) => {
+        const data = snapshot.val();
+        const eventList: UpcomingEvent[] = data ? Object.entries(data).map(([id, value]) => ({
+            id,
+            ...(value as Omit<UpcomingEvent, 'id'>),
+          })).sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()) : [];
+        setUpcomingEvents(eventList);
+        checkAllLoaded();
+    }, () => checkAllLoaded());
+
     return () => {
         unsubActivities();
         unsubGpa();
         unsubAttendance();
+        unsubUpcomingEvents();
     };
   }, [user]);
 
@@ -155,6 +170,45 @@ export default function DashboardPage() {
                             </Card>
                         </Link>
                         </>
+                    )}
+                </div>
+            </section>
+            
+            <section>
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-2xl font-headline font-bold">Upcoming Events</h2>
+                    <Button variant="link" asChild>
+                        <Link href="/events">View All <ArrowRight className="w-4 h-4 ml-2" /></Link>
+                    </Button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {loading ? (
+                        Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-48 w-full" />)
+                    ) : upcomingEvents.length > 0 ? (
+                        upcomingEvents.map(event => (
+                            <Link key={event.id} href={`/events/${event.id}`}>
+                                <Card className="overflow-hidden h-full group hover:border-primary transition-colors">
+                                    <div className="relative w-full h-24">
+                                        <Image src={event.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='} alt={event.title} layout="fill" objectFit="cover" className="group-hover:scale-105 transition-transform" />
+                                    </div>
+                                    <CardHeader>
+                                        <CardTitle className="text-base line-clamp-2">{event.title}</CardTitle>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="flex items-center text-xs text-muted-foreground">
+                                            <CalendarDays className="w-4 h-4 mr-2" />
+                                            <span>{new Date(event.date).toLocaleDateString()}</span>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </Link>
+                        ))
+                    ) : (
+                         <Card className="sm:col-span-2 lg:col-span-4 flex flex-col items-center justify-center p-12 text-center">
+                            <CalendarDays className="w-16 h-16 text-muted-foreground" />
+                            <h3 className="mt-4 text-lg font-semibold">No Upcoming Events</h3>
+                            <p className="mt-2 text-sm text-muted-foreground">Check back later for new events.</p>
+                        </Card>
                     )}
                 </div>
             </section>

@@ -12,20 +12,39 @@ import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
 import { useAuth } from '@/contexts/AuthContext';
 import { auth } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
-import { LayoutDashboard, LogOut, User as UserIcon } from 'lucide-react';
+import { LayoutDashboard, LogOut, User as UserIcon, CloudUpload } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Button } from '../ui/button';
+import { seedDatabase } from '@/lib/seed';
+import { useToast } from '@/hooks/use-toast';
 
 export function AppHeader() {
   const { isMobile } = useSidebar();
   const { user } = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
 
   const handleLogout = async () => {
     await signOut(auth);
     router.push('/login');
+  };
+
+  const handleSeed = async () => {
+    try {
+      await seedDatabase();
+      toast({
+        title: 'Database Seeded',
+        description: 'Sample data has been added to Firebase.',
+      });
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Seeding Failed',
+        description: error.message || 'Could not seed the database.',
+      });
+    }
   };
 
   const getInitials = (name?: string | null) => {
@@ -38,6 +57,9 @@ export function AppHeader() {
       {isMobile && <SidebarTrigger />}
       <div className="flex-1" />
       <div className="flex items-center gap-4">
+        <Button variant="ghost" size="icon" onClick={handleSeed} aria-label="Seed Database">
+          <CloudUpload className="w-5 h-5" />
+        </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative w-10 h-10 rounded-full">
