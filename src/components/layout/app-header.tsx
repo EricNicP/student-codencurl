@@ -69,7 +69,7 @@ export function AppHeader() {
   const showSeedButton = ['/attendance', '/gpa', '/exams'].includes(pathname);
 
   return (
-    <header className="sticky top-0 z-10 flex items-center h-16 px-4 border-b bg-header sm:px-6">
+    <header className="sticky top-0 z-10 flex items-center h-16 px-4 border-b border-sidebar-border bg-header sm:px-6">
       {isMobile && <SidebarTrigger />}
       <div className="flex-1" />
       <div className="flex items-center gap-2">
