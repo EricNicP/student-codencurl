@@ -13,7 +13,7 @@ import { z } from "genkit";
 // Let's assume a semester has a total of 40 lectures for a course for this prediction.
 const TOTAL_SEMESTER_CLASSES = 40;
 
-export const AttendancePredictorInputSchema = z.object({
+const AttendancePredictorInputSchema = z.object({
   course: z.string().describe("The name of the course."),
   present: z
     .number()
@@ -26,7 +26,7 @@ export type AttendancePredictorInput = z.infer<
   typeof AttendancePredictorInputSchema
 >;
 
-export const AttendancePredictorOutputSchema = z.object({
+const AttendancePredictorOutputSchema = z.object({
   classesToAttend: z
     .number()
     .describe(
