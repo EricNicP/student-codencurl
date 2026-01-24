@@ -1,0 +1,175 @@
+"use client"
+
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { DatePicker } from "@/components/ui/date-picker"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import { useAuth } from "@/contexts/AuthContext"
+import { useToast } from "@/hooks/use-toast"
+import { db } from "@/lib/firebase"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { format } from "date-fns"
+import { push, ref } from "firebase/database"
+import { useRouter } from "next/navigation"
+import { useForm } from "react-hook-form"
+import * as z from "zod"
+
+const formSchema = z.object({
+  title: z.string().min(3, { message: "Title must be at least 3 characters." }),
+  type: z.string({ required_error: "Please select an activity type." }),
+  date: z.date({ required_error: "A date for the activity is required." }),
+  description: z.string().min(10, { message: "Description must be at least 10 characters." }),
+})
+
+const activityTypes = [
+    "Certifications earned",
+    "Conferences and workshops attended",
+    "Projects",
+    "Hackathons",
+    "Volunteering",
+    "Others"
+];
+
+export default function SubmitActivityPage() {
+  const { user } = useAuth()
+  const router = useRouter()
+  const { toast } = useToast()
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+    },
+  })
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user) {
+      toast({
+        variant: "destructive",
+        title: "Not Authenticated",
+        description: "You must be logged in to submit an activity.",
+      })
+      return
+    }
+
+    try {
+      const activitiesRef = ref(db, "participated_events")
+      await push(activitiesRef, {
+        uid: user.uid,
+        title: values.title,
+        type: values.type,
+        date: format(values.date, "yyyy-MM-dd"),
+        description: values.description,
+        status: "Not-Verified",
+      })
+
+      toast({
+        title: "Activity Submitted",
+        description: "Your activity has been submitted for verification.",
+      })
+      router.push("/dashboard")
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Submission Failed",
+        description: error.message || "An unexpected error occurred.",
+      })
+    }
+  }
+
+  return (
+    <div className="container mx-auto">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl font-headline">Submit a New Activity</CardTitle>
+          <CardDescription>Fill out the form below to add a new activity for verification.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <FormField
+                control={form.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Activity Title</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Advanced React Workshop" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="type"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Activity Type</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {activityTypes.map((type) => (
+                            <SelectItem key={type} value={type}>{type}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="date"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                      <FormLabel className="mb-1.5">Date of Activity</FormLabel>
+                      <FormControl>
+                        <DatePicker date={field.value} setDate={field.onChange} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="A brief description of the activity, what you learned, and your role."
+                        className="resize-none"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="flex justify-end">
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? "Submitting..." : "Submit for Verification"}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
