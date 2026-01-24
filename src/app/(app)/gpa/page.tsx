@@ -3,17 +3,50 @@
 import { useAuth } from "@/contexts/AuthContext"
 import { db } from "@/lib/firebase"
 import { Gpa } from "@/lib/types"
-import { onValue, ref } from "firebase/database"
+import { onValue, ref, push } from "firebase/database"
 import React, { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { GraduationCap } from "lucide-react"
+import { GraduationCap, PlusCircle } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import * as z from "zod"
+import { useToast } from "@/hooks/use-toast"
+
+const gpaFormSchema = z.object({
+  semester: z.string().min(3, { message: "Semester name must be at least 3 characters." }),
+  gpa: z.coerce
+    .number({ invalid_type_error: "GPA must be a number." })
+    .min(0, { message: "GPA must be at least 0." })
+    .max(4, { message: "GPA cannot be greater than 4." }),
+})
 
 export default function GpaPage() {
   const { user } = useAuth()
+  const { toast } = useToast();
   const [gpaRecords, setGpaRecords] = useState<Gpa[]>([])
   const [loading, setLoading] = useState(true)
   const [overallGpa, setOverallGpa] = useState<number | null>(null)
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const form = useForm<z.infer<typeof gpaFormSchema>>({
+    resolver: zodResolver(gpaFormSchema),
+    defaultValues: {
+      semester: "",
+    },
+  });
 
   useEffect(() => {
     if (!user?.uid) {
@@ -48,6 +81,40 @@ export default function GpaPage() {
     return () => unsubscribe()
   }, [user])
 
+  async function onSubmit(values: z.infer<typeof gpaFormSchema>) {
+    if (!user) {
+        toast({
+            variant: "destructive",
+            title: "Not Authenticated",
+            description: "You must be logged in to add a GPA record.",
+        });
+        return;
+    }
+
+    try {
+        const gpaRef = ref(db, `users/${user.uid}/gpa`);
+        await push(gpaRef, {
+            semester: values.semester,
+            gpa: values.gpa,
+        });
+
+        toast({
+            title: "Success",
+            description: "Your new GPA record has been added.",
+        });
+
+        form.reset();
+        setIsDialogOpen(false); // Close dialog on success
+    } catch (error: any) {
+        toast({
+            variant: "destructive",
+            title: "Submission Failed",
+            description: error.message || "An unexpected error occurred.",
+        });
+    }
+  }
+
+
   if (loading) {
     return (
       <div className="container mx-auto">
@@ -69,12 +136,65 @@ export default function GpaPage() {
   return (
     <div className="container mx-auto">
       <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl font-headline flex items-center gap-2">
-            <GraduationCap className="w-6 h-6" />
-            GPA Records
-          </CardTitle>
-          <CardDescription>Your overall and semester-wise GPA.</CardDescription>
+        <CardHeader className="flex flex-row items-start justify-between">
+          <div>
+            <CardTitle className="text-2xl font-headline flex items-center gap-2">
+              <GraduationCap className="w-6 h-6" />
+              GPA Records
+            </CardTitle>
+            <CardDescription>Your overall and semester-wise GPA.</CardDescription>
+          </div>
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm">
+                <PlusCircle className="w-4 h-4 mr-2" />
+                Add New Record
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Add New GPA Record</DialogTitle>
+                <DialogDescription>
+                  Enter the details for a new semester. Click save when you're done.
+                </DialogDescription>
+              </DialogHeader>
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+                  <FormField
+                    control={form.control}
+                    name="semester"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Semester</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., Spring 2024" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="gpa"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>GPA</FormLabel>
+                        <FormControl>
+                          <Input type="number" step="0.01" placeholder="e.g., 3.85" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                   <DialogFooter>
+                    <Button type="submit" disabled={form.formState.isSubmitting}>
+                        {form.formState.isSubmitting ? "Saving..." : "Save Record"}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
         </CardHeader>
         <CardContent className="space-y-6">
           <Card className="bg-primary/10">
@@ -90,7 +210,7 @@ export default function GpaPage() {
             <h3 className="text-lg font-semibold mb-4">Semester Breakdown</h3>
             {gpaRecords.length > 0 ? (
                 <div className="space-y-4">
-                {gpaRecords.map(record => (
+                {gpaRecords.sort((a,b) => b.semester.localeCompare(a.semester)).map(record => (
                     <Card key={record.id}>
                     <CardContent className="p-4 flex justify-between items-center">
                         <p className="font-medium">{record.semester}</p>
@@ -100,7 +220,7 @@ export default function GpaPage() {
                 ))}
                 </div>
             ) : (
-                <p className="text-muted-foreground">No GPA records found.</p>
+                <p className="text-muted-foreground">No GPA records found. Click 'Add New Record' to get started.</p>
             )}
           </div>
         </CardContent>
