@@ -10,19 +10,21 @@ import {
 import { BookUser, FilePlus2, LayoutDashboard, User, GraduationCap, ClipboardCheck, ListChecks, CalendarDays } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const menuItems = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/gpa', label: 'GPA', icon: GraduationCap },
-  { href: '/attendance', label: 'Attendance', icon: ClipboardCheck },
-  { href: '/events', label: 'Upcoming Events', icon: CalendarDays },
-  { href: '/activities', label: 'My Activities', icon: ListChecks },
-  { href: '/submit-activity', label: 'Submit Activity', icon: FilePlus2 },
-  { href: '/profile', label: 'Profile', icon: User },
+  { href: '/dashboard', label: 'dashboard', icon: LayoutDashboard },
+  { href: '/gpa', label: 'gpa', icon: GraduationCap },
+  { href: '/attendance', label: 'attendance', icon: ClipboardCheck },
+  { href: '/events', label: 'upcoming_events', icon: CalendarDays },
+  { href: '/activities', label: 'my_activities', icon: ListChecks },
+  { href: '/submit-activity', label: 'submit_activity', icon: FilePlus2 },
+  { href: '/profile', label: 'profile', icon: User },
 ];
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const { t } = useLanguage();
 
   return (
     <Sidebar>
@@ -31,7 +33,7 @@ export function AppSidebar() {
             <div className="p-2 border rounded-lg bg-primary/10 text-primary">
                 <BookUser className="w-6 h-6" />
             </div>
-            <h1 className="text-xl font-bold font-headline">Achievo</h1>
+            <h1 className="text-xl font-bold font-headline">{t('achievo')}</h1>
         </div>
       </SidebarHeader>
       <SidebarMenu>
@@ -40,11 +42,11 @@ export function AppSidebar() {
             <SidebarMenuButton
               asChild
               isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
-              tooltip={{ children: item.label, side: 'right' }}
+              tooltip={{ children: t(item.label), side: 'right' }}
             >
               <Link href={item.href}>
                 <item.icon />
-                <span>{item.label}</span>
+                <span>{t(item.label)}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

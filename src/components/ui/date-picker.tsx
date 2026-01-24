@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { useLanguage } from "@/contexts/LanguageContext"
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
 import { CalendarIcon } from "lucide-react"
@@ -17,6 +18,7 @@ export function DatePicker({
   setDate: (date?: Date) => void
   className?: string
 }) {
+  const { t } = useLanguage();
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -29,7 +31,7 @@ export function DatePicker({
           )}
         >
           <CalendarIcon className="w-4 h-4 mr-2" />
-          {date ? format(date, "PPP") : <span>Pick a date</span>}
+          {date ? format(date, "PPP") : <span>{t('pick_a_date')}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0">

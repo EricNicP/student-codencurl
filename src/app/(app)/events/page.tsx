@@ -10,10 +10,12 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Badge } from "@/components/ui/badge"
+import { useLanguage } from "@/contexts/LanguageContext"
 
 export default function UpcomingEventsPage() {
     const [events, setEvents] = useState<UpcomingEvent[]>([])
     const [loading, setLoading] = useState(true)
+    const { t } = useLanguage();
 
     useEffect(() => {
         const eventsRef = ref(db, 'events');
@@ -43,8 +45,8 @@ export default function UpcomingEventsPage() {
         <div className="container mx-auto">
             <Card>
                 <CardHeader>
-                    <CardTitle className="text-2xl font-headline">Upcoming Events</CardTitle>
-                    <CardDescription>Browse and join events to enhance your profile.</CardDescription>
+                    <CardTitle className="text-2xl font-headline">{t('upcoming_events')}</CardTitle>
+                    <CardDescription>{t('upcoming_events_desc_page')}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-8">
                     {loading ? (
@@ -101,9 +103,9 @@ export default function UpcomingEventsPage() {
                     ) : (
                         <div className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed rounded-lg">
                             <CalendarDays className="w-16 h-16 text-muted-foreground" />
-                            <h3 className="mt-4 text-lg font-semibold">No Upcoming Events</h3>
+                            <h3 className="mt-4 text-lg font-semibold">{t('no_upcoming_events_page')}</h3>
                             <p className="mt-2 text-sm text-muted-foreground">
-                                There are no events scheduled at the moment. Please check back later.
+                                {t('no_upcoming_events_page_desc')}
                             </p>
                         </div>
                     )}

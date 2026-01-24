@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { useToast } from "@/hooks/use-toast"
 import { predictAttendance, AttendancePredictorOutput } from "@/ai/flows/attendance-predictor-flow"
+import { useLanguage } from "@/contexts/LanguageContext"
 
 const monthOrder = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -29,6 +30,7 @@ type GroupedAttendance = {
 export default function AttendancePage() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [rawRecords, setRawRecords] = useState<Attendance[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -80,8 +82,8 @@ export default function AttendancePage() {
         console.error("Prediction failed:", error);
         toast({
             variant: "destructive",
-            title: "AI Prediction Failed",
-            description: "Could not get an attendance prediction at this time.",
+            title: t('toast_ai_prediction_failed_title'),
+            description: t('toast_ai_prediction_failed_desc'),
         });
     } finally {
         setIsPredicting(false);
@@ -136,23 +138,23 @@ export default function AttendancePage() {
         <CardHeader>
           <CardTitle className="text-2xl font-headline flex items-center gap-2">
             <ClipboardCheck className="w-6 h-6" />
-            Attendance Records
+            {t('attendance_records')}
           </CardTitle>
-          <CardDescription>Your overall attendance and a course-wise monthly breakdown.</CardDescription>
+          <CardDescription>{t('attendance_records_desc')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {rawRecords.length > 0 ? (
             <>
               <Card className="bg-primary/10">
                 <CardHeader>
-                  <CardTitle className="text-lg text-primary">Overall Attendance</CardTitle>
+                  <CardTitle className="text-lg text-primary">{t('overall_attendance')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="flex items-center gap-4">
                         <p className="text-4xl font-bold text-primary">{overallAttendance}%</p>
                         <Progress value={overallAttendance} className="w-full" />
                     </div>
-                     <p className="text-xs text-muted-foreground mt-2">This is the average attendance across all your courses and months.</p>
+                     <p className="text-xs text-muted-foreground mt-2">{t('overall_attendance_desc')}</p>
                 </CardContent>
               </Card>
               
@@ -181,10 +183,10 @@ export default function AttendancePage() {
                                         <Table>
                                             <TableHeader>
                                                 <TableRow>
-                                                    <TableHead className="w-[40%]">Course</TableHead>
-                                                    <TableHead>Attended</TableHead>
-                                                    <TableHead>Total</TableHead>
-                                                    <TableHead className="w-[30%] text-right">Attendance</TableHead>
+                                                    <TableHead className="w-[40%]">{t('course')}</TableHead>
+                                                    <TableHead>{t('attended')}</TableHead>
+                                                    <TableHead>{t('total')}</TableHead>
+                                                    <TableHead className="w-[30%] text-right">{t('attendance')}</TableHead>
                                                 </TableRow>
                                             </TableHeader>
                                             <TableBody>
@@ -215,7 +217,7 @@ export default function AttendancePage() {
                                                                             </Button>
                                                                         </TooltipTrigger>
                                                                         <TooltipContent>
-                                                                            <p>Get AI Attendance Advice</p>
+                                                                            <p>{t('get_ai_advice')}</p>
                                                                         </TooltipContent>
                                                                     </Tooltip>
                                                                 </TooltipProvider>
@@ -238,9 +240,9 @@ export default function AttendancePage() {
           ) : (
             <div className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed rounded-lg">
                 <ClipboardCheck className="w-16 h-16 text-muted-foreground" />
-                <h3 className="mt-4 text-lg font-semibold">No Attendance Records Found</h3>
+                <h3 className="mt-4 text-lg font-semibold">{t('no_attendance_records')}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">
-                    Your attendance data will appear here once it's available. Try seeding the database!
+                    {t('no_attendance_records_desc')}
                 </p>
             </div>
           )}
@@ -251,10 +253,10 @@ export default function AttendancePage() {
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <Sparkles className="text-primary" />
-                        AI Attendance Advisor
+                        {t('ai_attendance_advisor')}
                     </DialogTitle>
                     <DialogDescription>
-                        Here's a personalized plan to help you get your attendance for <span className="font-bold">{selectedCourseForPrediction}</span> back on track.
+                        {t('ai_advice_desc', { course: selectedCourseForPrediction || '' })}
                     </DialogDescription>
                 </DialogHeader>
                 {prediction && (
@@ -262,7 +264,7 @@ export default function AttendancePage() {
                         <p className="text-muted-foreground">{prediction.explanation}</p>
                         <div className="p-4 rounded-lg bg-secondary flex items-center justify-center text-center">
                             <div>
-                                <p className="text-sm text-muted-foreground">This will bring your attendance to</p>
+                                <p className="text-sm text-muted-foreground">{t('new_attendance_will_be')}</p>
                                 <p className="text-4xl font-bold text-primary">{prediction.newPercentage}%</p>
                             </div>
                         </div>

@@ -34,6 +34,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { useToast } from "@/hooks/use-toast"
+import { useLanguage } from "@/contexts/LanguageContext"
 
 const gpaFormSchema = z.object({
   semester: z.string().min(3, { message: "Semester name must be at least 3 characters." }),
@@ -46,6 +47,7 @@ const gpaFormSchema = z.object({
 export default function GpaPage() {
   const { user } = useAuth()
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [gpaRecords, setGpaRecords] = useState<Gpa[]>([])
   const [loading, setLoading] = useState(true)
   const [overallGpa, setOverallGpa] = useState<number | null>(null)
@@ -98,8 +100,8 @@ export default function GpaPage() {
     if (!user) {
         toast({
             variant: "destructive",
-            title: "Not Authenticated",
-            description: "You must be logged in to add a GPA record.",
+            title: t('toast_not_authenticated_title'),
+            description: t('toast_not_authenticated_desc'),
         });
         return;
     }
@@ -112,8 +114,8 @@ export default function GpaPage() {
         });
 
         toast({
-            title: "Success",
-            description: "Your new GPA record has been added.",
+            title: t('toast_success_title'),
+            description: t('toast_gpa_add_success_desc'),
         });
 
         form.reset({ semester: "", gpa: undefined });
@@ -121,8 +123,8 @@ export default function GpaPage() {
     } catch (error: any) {
         toast({
             variant: "destructive",
-            title: "Submission Failed",
-            description: error.message || "An unexpected error occurred.",
+            title: t('toast_submission_failed_title'),
+            description: error.message || t('toast_error_desc'),
         });
     }
   }
@@ -131,8 +133,8 @@ export default function GpaPage() {
     if (!user || !selectedRecordId) {
       toast({
         variant: "destructive",
-        title: "Error",
-        description: "Could not delete the record. User or record not found.",
+        title: t('toast_error_title'),
+        description: t('toast_gpa_delete_error_desc'),
       });
       return;
     }
@@ -141,14 +143,14 @@ export default function GpaPage() {
       const recordRef = ref(db, `users/${user.uid}/gpa/${selectedRecordId}`);
       await remove(recordRef);
       toast({
-        title: "Record Deleted",
-        description: "The GPA record has been successfully removed.",
+        title: t('toast_gpa_delete_success_title'),
+        description: t('toast_gpa_delete_success_desc'),
       });
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Deletion Failed",
-        description: error.message || "An unexpected error occurred.",
+        title: t('toast_deletion_failed_title'),
+        description: error.message || t('toast_error_desc'),
       });
     } finally {
       setIsDeleteDialogOpen(false);
@@ -187,22 +189,22 @@ export default function GpaPage() {
           <div>
             <CardTitle className="text-2xl font-headline flex items-center gap-2">
               <GraduationCap className="w-6 h-6" />
-              GPA Records
+              {t('gpa_records')}
             </CardTitle>
-            <CardDescription>Your overall and semester-wise GPA.</CardDescription>
+            <CardDescription>{t('gpa_records_desc')}</CardDescription>
           </div>
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
               <Button variant="outline" size="sm">
                 <PlusCircle className="w-4 h-4 mr-2" />
-                Add New Record
+                {t('add_new_record')}
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
-                <DialogTitle>Add New GPA Record</DialogTitle>
+                <DialogTitle>{t('add_new_gpa_record')}</DialogTitle>
                 <DialogDescription>
-                  Enter the details for a new semester. Click save when you're done.
+                  {t('add_new_gpa_record_desc')}
                 </DialogDescription>
               </DialogHeader>
               <Form {...form}>
@@ -212,7 +214,7 @@ export default function GpaPage() {
                     name="semester"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Semester</FormLabel>
+                        <FormLabel>{t('semester')}</FormLabel>
                         <FormControl>
                           <Input placeholder="e.g., Spring 2024" {...field} />
                         </FormControl>
@@ -225,7 +227,7 @@ export default function GpaPage() {
                     name="gpa"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>GPA</FormLabel>
+                        <FormLabel>{t('gpa')}</FormLabel>
                         <FormControl>
                           <Input type="number" step="0.01" placeholder="e.g., 8.5" {...field} value={field.value ?? ''} />
                         </FormControl>
@@ -235,7 +237,7 @@ export default function GpaPage() {
                   />
                    <DialogFooter>
                     <Button type="submit" disabled={form.formState.isSubmitting}>
-                        {form.formState.isSubmitting ? "Saving..." : "Save Record"}
+                        {form.formState.isSubmitting ? t('saving') : t('save_record')}
                     </Button>
                   </DialogFooter>
                 </form>
@@ -246,7 +248,7 @@ export default function GpaPage() {
         <CardContent className="space-y-6">
           <Card className="bg-primary/10">
             <CardHeader>
-              <CardTitle className="text-lg text-primary">Overall GPA</CardTitle>
+              <CardTitle className="text-lg text-primary">{t('overall_gpa_card_title')}</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-4xl font-bold text-primary">{overallGpa !== null ? overallGpa.toFixed(2) : 'N/A'}</p>
@@ -254,7 +256,7 @@ export default function GpaPage() {
           </Card>
           
           <div>
-            <h3 className="text-lg font-semibold mb-4">Semester Breakdown</h3>
+            <h3 className="text-lg font-semibold mb-4">{t('semester_breakdown')}</h3>
             {gpaRecords.length > 0 ? (
                 <div className="space-y-4">
                 {gpaRecords.sort((a,b) => b.semester.localeCompare(a.semester)).map(record => (
@@ -272,7 +274,7 @@ export default function GpaPage() {
                 ))}
                 </div>
             ) : (
-                <p className="text-muted-foreground">No GPA records found. Click 'Add New Record' to get started.</p>
+                <p className="text-muted-foreground">{t('no_gpa_records')}</p>
             )}
           </div>
         </CardContent>
@@ -281,15 +283,15 @@ export default function GpaPage() {
        <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent>
             <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle>{t('delete_record_confirm_title')}</AlertDialogTitle>
             <AlertDialogDescription>
-                This action cannot be undone. This will permanently delete this GPA record.
+                {t('delete_record_confirm_desc')}
             </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeleteRecord} className="bg-destructive hover:bg-destructive/90">
-                Delete
+                {t('delete')}
             </AlertDialogAction>
             </AlertDialogFooter>
         </AlertDialogContent>

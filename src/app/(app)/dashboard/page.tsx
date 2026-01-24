@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Progress } from '@/components/ui/progress';
 import Image from 'next/image';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const eventCategories = [
     { name: "Conferences and workshops", icon: Users },
@@ -26,6 +27,7 @@ const eventCategories = [
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [activities, setActivities] = useState<ActivityEvent[]>([]);
   const [gpa, setGpa] = useState<number | null>(null);
   const [attendance, setAttendance] = useState<number | null>(null);
@@ -136,7 +138,7 @@ export default function DashboardPage() {
     <div className="container mx-auto">
         <div className="space-y-8">
             <section>
-                <h2 className="text-2xl font-headline font-bold mb-4">Academics</h2>
+                <h2 className="text-2xl font-headline font-bold mb-4">{t('academics')}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {loading ? (
                         <>
@@ -148,19 +150,19 @@ export default function DashboardPage() {
                         <Link href="/gpa">
                             <Card className="h-full hover:border-primary hover:-translate-y-1 transition-all duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                    <CardTitle className="text-sm font-medium">GPA</CardTitle>
+                                    <CardTitle className="text-sm font-medium">{t('gpa')}</CardTitle>
                                     <GraduationCap className="h-4 w-4 text-muted-foreground" />
                                 </CardHeader>
                                 <CardContent>
                                     <div className="text-2xl font-bold">{gpa !== null ? gpa.toFixed(2) : 'N/A'}</div>
-                                    <p className="text-xs text-muted-foreground">Overall Grade Point Average</p>
+                                    <p className="text-xs text-muted-foreground">{t('overall_gpa')}</p>
                                 </CardContent>
                             </Card>
                         </Link>
                         <Link href="/attendance">
                             <Card className="h-full hover:border-primary hover:-translate-y-1 transition-all duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                    <CardTitle className="text-sm font-medium">Attendance</CardTitle>
+                                    <CardTitle className="text-sm font-medium">{t('attendance')}</CardTitle>
                                     <ClipboardCheck className="h-4 w-4 text-muted-foreground" />
                                 </CardHeader>
                                 <CardContent>
@@ -176,9 +178,9 @@ export default function DashboardPage() {
             
             <section>
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-2xl font-headline font-bold">Upcoming Events</h2>
+                    <h2 className="text-2xl font-headline font-bold">{t('upcoming_events')}</h2>
                     <Button variant="link" asChild>
-                        <Link href="/events">View All <ArrowRight className="w-4 h-4 ml-2" /></Link>
+                        <Link href="/events">{t('view_all')} <ArrowRight className="w-4 h-4 ml-2" /></Link>
                     </Button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -206,15 +208,15 @@ export default function DashboardPage() {
                     ) : (
                          <Card className="sm:col-span-2 lg:col-span-4 flex flex-col items-center justify-center p-12 text-center">
                             <CalendarDays className="w-16 h-16 text-muted-foreground" />
-                            <h3 className="mt-4 text-lg font-semibold">No Upcoming Events</h3>
-                            <p className="mt-2 text-sm text-muted-foreground">Check back later for new events.</p>
+                            <h3 className="mt-4 text-lg font-semibold">{t('no_upcoming_events')}</h3>
+                            <p className="mt-2 text-sm text-muted-foreground">{t('no_upcoming_events_desc')}</p>
                         </Card>
                     )}
                 </div>
             </section>
 
             <section>
-                <h2 className="text-2xl font-headline font-bold mb-4">Activity Categories</h2>
+                <h2 className="text-2xl font-headline font-bold mb-4">{t('activity_categories')}</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
                     {loading ? (
                         Array.from({ length: 6 }).map((_, index) => <Skeleton key={index} className="h-28 w-full" />)
@@ -223,7 +225,7 @@ export default function DashboardPage() {
                             <Link key={category.name} href={`/activities?category=${encodeURIComponent(category.name)}`}>
                                 <Card className="h-full hover:border-primary hover:-translate-y-1 transition-all duration-300">
                                     <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                        <CardTitle className="text-sm font-medium">{category.name}</CardTitle>
+                                        <CardTitle className="text-sm font-medium">{t(category.name.toLowerCase().replace(/ /g, '_'))}</CardTitle>
                                         <category.icon className="h-4 w-4 text-muted-foreground" />
                                     </CardHeader>
                                     <CardContent>
@@ -240,8 +242,8 @@ export default function DashboardPage() {
 
             <Card>
                 <CardHeader>
-                <CardTitle className="font-headline text-2xl">My Submitted Activities</CardTitle>
-                <CardDescription>A list of your recently submitted activities and their verification status.</CardDescription>
+                <CardTitle className="font-headline text-2xl">{t('my_submitted_activities')}</CardTitle>
+                <CardDescription>{t('my_submitted_activities_desc')}</CardDescription>
                 </CardHeader>
                 <CardContent>
                 {loading ? (
@@ -254,9 +256,9 @@ export default function DashboardPage() {
                     <Table>
                         <TableHeader>
                         <TableRow>
-                            <TableHead>Activity</TableHead>
-                            <TableHead className="hidden md:table-cell">Date</TableHead>
-                            <TableHead className="text-right">Status</TableHead>
+                            <TableHead>{t('activity')}</TableHead>
+                            <TableHead className="hidden md:table-cell">{t('date')}</TableHead>
+                            <TableHead className="text-right">{t('status')}</TableHead>
                         </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -284,10 +286,10 @@ export default function DashboardPage() {
                 ) : (
                     <div className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed rounded-lg">
                         <FileText className="w-16 h-16 text-muted-foreground" />
-                        <h3 className="mt-4 text-lg font-semibold">No Activities Submitted Yet</h3>
-                        <p className="mt-2 text-sm text-muted-foreground">Get started by submitting your first activity.</p>
+                        <h3 className="mt-4 text-lg font-semibold">{t('no_activities_submitted')}</h3>
+                        <p className="mt-2 text-sm text-muted-foreground">{t('no_activities_submitted_desc')}</p>
                         <Button asChild className="mt-6">
-                            <Link href="/submit-activity">Submit Activity</Link>
+                            <Link href="/submit-activity">{t('submit_activity')}</Link>
                         </Button>
                     </div>
                 )}

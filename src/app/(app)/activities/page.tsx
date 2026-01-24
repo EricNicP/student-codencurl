@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { FileText, ListFilter, Paperclip } from "lucide-react"
 import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
+import { useLanguage } from "@/contexts/LanguageContext"
 
 function ActivityCardSkeleton() {
     return (
@@ -44,6 +45,7 @@ function ActivityCardSkeleton() {
 
 function ActivitiesContent() {
   const { user } = useAuth()
+  const { t } = useLanguage();
   const searchParams = useSearchParams()
   const category = searchParams.get('category')
 
@@ -83,10 +85,10 @@ function ActivitiesContent() {
             <ListFilter className="w-8 h-8 flex-shrink-0" />
             <div>
                 <h1 className="text-2xl font-headline font-bold">
-                    {category ? `${category}` : 'All Activities'}
+                    {category ? `${category}` : t('all_activities')}
                 </h1>
                 <p className="text-muted-foreground">
-                    {category ? `A list of your activities under the "${category}" category.` : 'A list of all your submitted activities.'}
+                    {category ? t('activities_in_category_desc', { category }) : t('all_activities_desc')}
                 </p>
             </div>
         </div>
@@ -115,21 +117,21 @@ function ActivitiesContent() {
                             <p className="text-sm text-muted-foreground">{activity.description}</p>
                             
                             <div className="text-sm border-t pt-4">
-                                <h4 className="font-semibold mb-1">Location</h4>
+                                <h4 className="font-semibold mb-1">{t('location')}</h4>
                                 {activity.locationType === 'outside' ? (
                                     <p className="text-muted-foreground">{activity.institutionName} - {activity.place}</p>
                                 ) : (
-                                    <p className="text-muted-foreground">Organized by College</p>
+                                    <p className="text-muted-foreground">{t('organized_by_college')}</p>
                                 )}
                             </div>
                             
                             {activity.certificateUrl && (
                                 <div className="border-t pt-4">
-                                    <h4 className="font-semibold mb-2">Certificate</h4>
+                                    <h4 className="font-semibold mb-2">{t('certificate')}</h4>
                                     <Button asChild variant="outline">
                                         <a href={activity.certificateUrl} target="_blank" rel="noopener noreferrer">
                                             <Paperclip className="mr-2 h-4 w-4" />
-                                            View Certificate
+                                            {t('view_certificate')}
                                         </a>
                                     </Button>
                                 </div>
@@ -143,9 +145,9 @@ function ActivitiesContent() {
                 <CardContent className="p-12">
                     <div className="flex flex-col items-center justify-center text-center">
                         <FileText className="w-16 h-16 text-muted-foreground" />
-                        <h3 className="mt-4 text-lg font-semibold">No Activities Found</h3>
+                        <h3 className="mt-4 text-lg font-semibold">{t('no_activities_found')}</h3>
                         <p className="mt-2 text-sm text-muted-foreground">
-                            {category ? `You haven't submitted any activities in the "${category}" category yet.` : `You haven't submitted any activities yet.`}
+                            {category ? t('no_activities_in_category_desc', { category }) : t('no_activities_yet_desc')}
                         </p>
                     </div>
                 </CardContent>

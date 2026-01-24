@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -22,6 +23,7 @@ const formSchema = z.object({
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { t } = useLanguage();
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -35,15 +37,15 @@ export default function LoginPage() {
     try {
       await signInWithEmailAndPassword(auth, values.email, values.password);
       toast({
-        title: 'Success',
-        description: 'Logged in successfully.',
+        title: t('toast_success_title'),
+        description: t('toast_login_success_desc'),
       });
       router.push('/dashboard');
     } catch (error: any) {
       toast({
         variant: 'destructive',
-        title: 'Login Failed',
-        description: error.message || 'An unexpected error occurred.',
+        title: t('toast_login_failed_title'),
+        description: error.message || t('toast_error_desc'),
       });
     }
   }
@@ -57,8 +59,8 @@ export default function LoginPage() {
                   <BookUser className="w-8 h-8" />
               </div>
           </div>
-          <CardTitle className="text-3xl font-headline">Welcome Back</CardTitle>
-          <CardDescription>Enter your credentials to access your account</CardDescription>
+          <CardTitle className="text-3xl font-headline">{t('welcome_back')}</CardTitle>
+          <CardDescription>{t('login_description')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -68,7 +70,7 @@ export default function LoginPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{t('email')}</FormLabel>
                     <FormControl>
                       <Input type="email" placeholder="student@example.com" {...field} />
                     </FormControl>
@@ -81,7 +83,7 @@ export default function LoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel>{t('password')}</FormLabel>
                     <FormControl>
                       <Input type="password" placeholder="••••••••" {...field} />
                     </FormControl>
@@ -90,16 +92,16 @@ export default function LoginPage() {
                 )}
               />
               <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Logging In...' : 'Log In'}
+                {form.formState.isSubmitting ? t('logging_in') : t('login')}
               </Button>
             </form>
           </Form>
         </CardContent>
         <CardFooter className="flex justify-center">
           <p className="text-sm text-muted-foreground">
-            Don't have an account?{' '}
+            {t('dont_have_account')}{' '}
             <Button variant="link" asChild className="p-0">
-              <Link href="/signup">Sign Up</Link>
+              <Link href="/signup">{t('signup')}</Link>
             </Button>
           </p>
         </CardFooter>

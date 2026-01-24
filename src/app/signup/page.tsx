@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const formSchema = z.object({
   fullName: z.string().min(2, { message: 'Full name must be at least 2 characters.' }),
@@ -26,6 +27,7 @@ const formSchema = z.object({
 export default function SignUpPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -52,15 +54,15 @@ export default function SignUpPage() {
       });
 
       toast({
-        title: 'Account Created',
-        description: "You've been successfully registered.",
+        title: t('toast_signup_success_title'),
+        description: t('toast_signup_success_desc'),
       });
       router.push('/dashboard');
     } catch (error: any) {
       toast({
         variant: 'destructive',
-        title: 'Sign Up Failed',
-        description: error.message || 'An unexpected error occurred.',
+        title: t('toast_signup_failed_title'),
+        description: error.message || t('toast_error_desc'),
       });
     }
   }
@@ -74,8 +76,8 @@ export default function SignUpPage() {
                     <BookUser className="w-8 h-8" />
                 </div>
             </div>
-          <CardTitle className="text-3xl font-headline">Create an Account</CardTitle>
-          <CardDescription>Join our community and start tracking your progress</CardDescription>
+          <CardTitle className="text-3xl font-headline">{t('create_account')}</CardTitle>
+          <CardDescription>{t('signup_description')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -85,7 +87,7 @@ export default function SignUpPage() {
                 name="fullName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Name</FormLabel>
+                    <FormLabel>{t('full_name')}</FormLabel>
                     <FormControl>
                       <Input type="text" placeholder="Jane Doe" {...field} />
                     </FormControl>
@@ -98,7 +100,7 @@ export default function SignUpPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{t('email')}</FormLabel>
                     <FormControl>
                       <Input type="email" placeholder="jane.doe@example.com" {...field} />
                     </FormControl>
@@ -111,7 +113,7 @@ export default function SignUpPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel>{t('password')}</FormLabel>
                     <FormControl>
                       <Input type="password" placeholder="••••••••" {...field} />
                     </FormControl>
@@ -124,7 +126,7 @@ export default function SignUpPage() {
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Phone Number</FormLabel>
+                    <FormLabel>{t('phone_number')}</FormLabel>
                     <FormControl>
                       <Input type="tel" placeholder="555-123-4567" {...field} />
                     </FormControl>
@@ -137,7 +139,7 @@ export default function SignUpPage() {
                 name="interests"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Interests</FormLabel>
+                    <FormLabel>{t('interests')}</FormLabel>
                     <FormControl>
                       <Input type="text" placeholder="Data Science, Photography" {...field} />
                     </FormControl>
@@ -146,16 +148,16 @@ export default function SignUpPage() {
                 )}
               />
               <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                 {form.formState.isSubmitting ? 'Creating Account...' : 'Sign Up'}
+                 {form.formState.isSubmitting ? t('creating_account_progress') : t('signup')}
               </Button>
             </form>
           </Form>
         </CardContent>
         <CardFooter className="flex justify-center">
           <p className="text-sm text-muted-foreground">
-            Already have an account?{' '}
+            {t('already_have_account')}{' '}
             <Button variant="link" asChild className="p-0">
-              <Link href="/login">Log In</Link>
+              <Link href="/login">{t('login')}</Link>
             </Button>
           </p>
         </CardFooter>

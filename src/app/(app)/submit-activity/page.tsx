@@ -18,6 +18,7 @@ import { ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
+import { useLanguage } from "@/contexts/LanguageContext"
 
 const MAX_FILE_SIZE = 15 * 1024 * 1024; // 15MB
 const ACCEPTED_FILE_TYPES = ["image/jpeg", "image/png", "application/pdf"];
@@ -73,6 +74,7 @@ export default function SubmitActivityPage() {
   const { user } = useAuth()
   const router = useRouter()
   const { toast } = useToast()
+  const { t } = useLanguage();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -90,8 +92,8 @@ export default function SubmitActivityPage() {
     if (!user) {
       toast({
         variant: "destructive",
-        title: "Not Authenticated",
-        description: "You must be logged in to submit an activity.",
+        title: t('toast_not_authenticated_title'),
+        description: t('toast_submit_activity_auth_error'),
       })
       return
     }
@@ -131,15 +133,15 @@ export default function SubmitActivityPage() {
       await push(activitiesRef, dataToPush);
 
       toast({
-        title: "Activity Submitted",
-        description: "Your activity has been submitted for verification.",
+        title: t('toast_activity_submitted_title'),
+        description: t('toast_activity_submitted_desc'),
       })
       router.push("/dashboard")
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Submission Failed",
-        description: error.message || "An unexpected error occurred.",
+        title: t('toast_submission_failed_title'),
+        description: error.message || t('toast_error_desc'),
       })
     }
   }
@@ -148,8 +150,8 @@ export default function SubmitActivityPage() {
     <div className="container mx-auto">
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl font-headline">Submit a New Activity</CardTitle>
-          <CardDescription>Fill out the form below to add a new activity for verification.</CardDescription>
+          <CardTitle className="text-2xl font-headline">{t('submit_new_activity')}</CardTitle>
+          <CardDescription>{t('submit_new_activity_desc')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -159,7 +161,7 @@ export default function SubmitActivityPage() {
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Activity Title</FormLabel>
+                    <FormLabel>{t('activity_title')}</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g., Advanced React Workshop" {...field} />
                     </FormControl>
@@ -174,16 +176,16 @@ export default function SubmitActivityPage() {
                   name="type"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Activity Type</FormLabel>
+                      <FormLabel>{t('activity_type')}</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a type" />
+                            <SelectValue placeholder={t('select_activity_type_placeholder')} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
                           {activityTypes.map((type) => (
-                            <SelectItem key={type} value={type}>{type}</SelectItem>
+                            <SelectItem key={type} value={type}>{t(type.toLowerCase().replace(/ /g, '_'))}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -196,7 +198,7 @@ export default function SubmitActivityPage() {
                   name="date"
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
-                      <FormLabel className="mb-1.5">Date of Activity</FormLabel>
+                      <FormLabel className="mb-1.5">{t('date_of_activity')}</FormLabel>
                       <FormControl>
                         <DatePicker date={field.value} setDate={field.onChange} />
                       </FormControl>
@@ -211,7 +213,7 @@ export default function SubmitActivityPage() {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <FormLabel>{t('description')}</FormLabel>
                     <FormControl>
                       <Textarea
                         placeholder="A brief description of the activity, what you learned, and your role."
@@ -229,7 +231,7 @@ export default function SubmitActivityPage() {
                 name="locationType"
                 render={({ field }) => (
                   <FormItem className="space-y-3">
-                    <FormLabel>Event Location</FormLabel>
+                    <FormLabel>{t('event_location')}</FormLabel>
                     <FormControl>
                       <RadioGroup
                         onValueChange={field.onChange}
@@ -241,7 +243,7 @@ export default function SubmitActivityPage() {
                             <RadioGroupItem value="college" />
                           </FormControl>
                           <FormLabel className="font-normal">
-                            Organized by College
+                            {t('organized_by_college')}
                           </FormLabel>
                         </FormItem>
                         <FormItem className="flex items-center space-x-3 space-y-0">
@@ -249,7 +251,7 @@ export default function SubmitActivityPage() {
                             <RadioGroupItem value="outside" />
                           </FormControl>
                           <FormLabel className="font-normal">
-                            Outside Event
+                            {t('outside_event')}
                           </FormLabel>
                         </FormItem>
                       </RadioGroup>
@@ -266,7 +268,7 @@ export default function SubmitActivityPage() {
                     name="institutionName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Institution Name</FormLabel>
+                        <FormLabel>{t('institution_name')}</FormLabel>
                         <FormControl>
                           <Input placeholder="e.g., Google" {...field} />
                         </FormControl>
@@ -279,7 +281,7 @@ export default function SubmitActivityPage() {
                     name="place"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Place / Address</FormLabel>
+                        <FormLabel>{t('place_address')}</FormLabel>
                         <FormControl>
                           <Input placeholder="e.g., 123 Main St, Anytown, USA" {...field} />
                         </FormControl>
@@ -295,7 +297,7 @@ export default function SubmitActivityPage() {
                 name="certificate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Certificate Proof</FormLabel>
+                    <FormLabel>{t('certificate_proof')}</FormLabel>
                     <FormControl>
                       <Input
                         type="file"
@@ -304,7 +306,7 @@ export default function SubmitActivityPage() {
                       />
                     </FormControl>
                     <FormDescription>
-                      Upload a PDF, PNG, or JPG file. Max size: 15MB.
+                      {t('certificate_proof_desc')}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -313,7 +315,7 @@ export default function SubmitActivityPage() {
 
               <div className="flex justify-end">
                 <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting ? "Submitting..." : "Submit for Verification"}
+                  {form.formState.isSubmitting ? t('submitting') : t('submit_for_verification')}
                 </Button>
               </div>
             </form>

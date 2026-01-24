@@ -33,6 +33,7 @@ import { AtSign, Edit, Phone, Sparkles } from "lucide-react"
 import React, { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
+import { useLanguage } from "@/contexts/LanguageContext"
 
 const profileFormSchema = z.object({
   fullName: z
@@ -48,6 +49,7 @@ const profileFormSchema = z.object({
 
 export default function ProfilePage() {
   const { user } = useAuth()
+  const { t } = useLanguage();
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
@@ -86,8 +88,8 @@ export default function ProfilePage() {
     if (!user) {
       toast({
         variant: "destructive",
-        title: "Not Authenticated",
-        description: "You must be logged in to update your profile.",
+        title: t('toast_not_authenticated_title'),
+        description: t('toast_profile_update_auth_error'),
       })
       return
     }
@@ -106,15 +108,15 @@ export default function ProfilePage() {
       })
 
       toast({
-        title: "Success",
-        description: "Your profile has been updated.",
+        title: t('toast_success_title'),
+        description: t('toast_profile_update_success'),
       })
       setIsEditDialogOpen(false)
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Update Failed",
-        description: error.message || "An unexpected error occurred.",
+        title: t('toast_update_failed_title'),
+        description: error.message || t('toast_error_desc'),
       })
     }
   }
@@ -164,9 +166,9 @@ export default function ProfilePage() {
     return (
       <div className="container mx-auto">
         <Card className="p-8 text-center">
-          <CardTitle>Profile Not Found</CardTitle>
+          <CardTitle>{t('profile_not_found')}</CardTitle>
           <p className="mt-2 text-muted-foreground">
-            We couldn't find your profile data.
+            {t('profile_not_found_desc')}
           </p>
         </Card>
       </div>
@@ -189,9 +191,9 @@ export default function ProfilePage() {
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
-                <DialogTitle>Edit Profile</DialogTitle>
+                <DialogTitle>{t('edit_profile')}</DialogTitle>
                 <DialogDescription>
-                  Make changes to your profile here. Click save when you're done.
+                  {t('edit_profile_desc')}
                 </DialogDescription>
               </DialogHeader>
               <Form {...form}>
@@ -204,7 +206,7 @@ export default function ProfilePage() {
                     name="fullName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Full Name</FormLabel>
+                        <FormLabel>{t('full_name')}</FormLabel>
                         <FormControl>
                           <Input placeholder="Jane Doe" {...field} />
                         </FormControl>
@@ -217,7 +219,7 @@ export default function ProfilePage() {
                     name="phone"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Phone Number</FormLabel>
+                        <FormLabel>{t('phone_number')}</FormLabel>
                         <FormControl>
                           <Input
                             type="tel"
@@ -234,7 +236,7 @@ export default function ProfilePage() {
                     name="interests"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Interests</FormLabel>
+                        <FormLabel>{t('interests')}</FormLabel>
                         <FormControl>
                           <Input
                             placeholder="Data Science, Photography"
@@ -251,8 +253,8 @@ export default function ProfilePage() {
                       disabled={form.formState.isSubmitting}
                     >
                       {form.formState.isSubmitting
-                        ? "Saving..."
-                        : "Save Changes"}
+                        ? t('saving')
+                        : t('save_changes')}
                     </Button>
                   </DialogFooter>
                 </form>
@@ -271,19 +273,19 @@ export default function ProfilePage() {
         <CardContent className="mt-4 space-y-6">
           <div>
             <h3 className="flex items-center text-sm font-semibold text-muted-foreground">
-              <AtSign className="mr-2 h-4 w-4" /> Email Address
+              <AtSign className="mr-2 h-4 w-4" /> {t('email_address')}
             </h3>
             <p className="text-lg">{profile.email}</p>
           </div>
           <div>
             <h3 className="flex items-center text-sm font-semibold text-muted-foreground">
-              <Phone className="mr-2 h-4 w-4" /> Phone Number
+              <Phone className="mr-2 h-4 w-4" /> {t('phone_number')}
             </h3>
             <p className="text-lg">{profile.phone}</p>
           </div>
           <div>
             <h3 className="flex items-center text-sm font-semibold text-muted-foreground">
-              <Sparkles className="mr-2 h-4 w-4" /> Interests
+              <Sparkles className="mr-2 h-4 w-4" /> {t('interests')}
             </h3>
             <div className="mt-2 flex flex-wrap gap-2">
               {profile.interests.map((interest, index) => (

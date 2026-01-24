@@ -14,12 +14,15 @@ import { CalendarDays, Tag } from "lucide-react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
+import Link from "next/link";
 
 export default function EventDetailPage() {
     const { id } = useParams();
     const { user } = useAuth();
     const router = useRouter();
     const { toast } = useToast();
+    const { t } = useLanguage();
 
     const [event, setEvent] = useState<UpcomingEvent | null>(null);
     const [loading, setLoading] = useState(true);
@@ -58,15 +61,15 @@ export default function EventDetailPage() {
             });
 
             toast({
-                title: "Successfully Joined Event",
-                description: `You are now registered for "${event.title}".`,
+                title: t('toast_join_event_success_title'),
+                description: t('toast_join_event_success_desc', { title: event.title }),
             });
             router.push('/activities');
         } catch (error: any) {
              toast({
                 variant: "destructive",
-                title: "Failed to Join",
-                description: error.message || "An unexpected error occurred.",
+                title: t('toast_join_failed_title'),
+                description: error.message || t('toast_error_desc'),
             });
         } finally {
             setIsSubmitting(false);
@@ -99,10 +102,10 @@ export default function EventDetailPage() {
     if (!event) {
         return (
             <div className="container mx-auto text-center">
-                <h1 className="text-2xl font-bold">Event Not Found</h1>
-                <p className="text-muted-foreground">The event you are looking for does not exist.</p>
+                <h1 className="text-2xl font-bold">{t('event_not_found')}</h1>
+                <p className="text-muted-foreground">{t('event_not_found_desc')}</p>
                 <Button asChild className="mt-4">
-                    <a href="/events">Back to Events</a>
+                    <Link href="/events">{t('back_to_events')}</Link>
                 </Button>
             </div>
         )
@@ -123,14 +126,14 @@ export default function EventDetailPage() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div>
-                        <h3 className="font-semibold text-lg mb-2">Description</h3>
+                        <h3 className="font-semibold text-lg mb-2">{t('description')}</h3>
                         <p className="text-muted-foreground">{event.description}</p>
                     </div>
                     
                     <div>
                         <h3 className="font-semibold text-lg mb-2 flex items-center">
                             <Tag className="w-4 h-4 mr-2" />
-                            Keywords
+                            {t('keywords')}
                         </h3>
                         <div className="flex flex-wrap gap-2">
                         {event.keywords?.map(keyword => (
@@ -141,7 +144,7 @@ export default function EventDetailPage() {
                     
                     <div className="flex justify-end pt-4">
                         <Button size="lg" onClick={handleJoinEvent} disabled={isSubmitting}>
-                            {isSubmitting ? 'Joining...' : 'Join Event'}
+                            {isSubmitting ? t('joining') : t('join_event')}
                         </Button>
                     </div>
                 </CardContent>

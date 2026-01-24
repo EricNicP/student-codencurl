@@ -12,7 +12,7 @@ import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
 import { useAuth } from '@/contexts/AuthContext';
 import { auth } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
-import { LayoutDashboard, LogOut, User as UserIcon, CloudUpload } from 'lucide-react';
+import { LayoutDashboard, LogOut, User as UserIcon, CloudUpload, Globe } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
@@ -20,6 +20,7 @@ import { Button } from '../ui/button';
 import { seedDatabase } from '@/lib/seed';
 import { useToast } from '@/hooks/use-toast';
 import { ThemeToggle } from '../theme-toggle';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export function AppHeader() {
   const { isMobile } = useSidebar();
@@ -27,6 +28,7 @@ export function AppHeader() {
   const router = useRouter();
   const pathname = usePathname();
   const { toast } = useToast();
+  const { t, setLanguage } = useLanguage();
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -45,14 +47,14 @@ export function AppHeader() {
     try {
       await seedDatabase(user.uid);
       toast({
-        title: 'Database Seeded',
-        description: 'Sample data has been added for your account.',
+        title: t('toast_db_seed_success_title'),
+        description: t('toast_db_seed_success_desc'),
       });
     } catch (error: any) {
       toast({
         variant: 'destructive',
-        title: 'Seeding Failed',
-        description: error.message || 'Could not seed the database.',
+        title: t('toast_db_seed_failed_title'),
+        description: error.message || t('toast_db_seed_failed_desc'),
       });
     }
   };
@@ -75,6 +77,25 @@ export function AppHeader() {
         <ThemeToggle />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon">
+              <Globe className="h-[1.2rem] w-[1.2rem]" />
+              <span className="sr-only">Change language</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => setLanguage('en')}>
+              English
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLanguage('hi')}>
+              Hindi
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLanguage('mr')}>
+              Marathi
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative w-10 h-10 rounded-full">
               <Avatar>
                 <AvatarImage src={user?.photoURL ?? undefined} alt={user?.displayName ?? 'User'} />
@@ -93,19 +114,19 @@ export function AppHeader() {
             <DropdownMenuItem asChild>
               <Link href="/dashboard">
                 <LayoutDashboard className="mr-2" />
-                <span>Dashboard</span>
+                <span>{t('dashboard')}</span>
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/profile">
                 <UserIcon className="mr-2" />
-                <span>Profile</span>
+                <span>{t('profile')}</span>
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="mr-2" />
-              <span>Log out</span>
+              <span>{t('logout')}</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
