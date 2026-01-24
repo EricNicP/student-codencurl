@@ -70,7 +70,7 @@ export default function LoginPage() {
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input placeholder="student@example.com" {...field} />
+                      <Input type="email" placeholder="student@example.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

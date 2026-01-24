@@ -100,7 +100,7 @@ export default function SignUpPage() {
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input placeholder="jane.doe@example.com" {...field} />
+                      <Input type="email" placeholder="jane.doe@example.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -126,7 +126,7 @@ export default function SignUpPage() {
                   <FormItem>
                     <FormLabel>Phone Number</FormLabel>
                     <FormControl>
-                      <Input placeholder="555-123-4567" {...field} />
+                      <Input type="tel" placeholder="555-123-4567" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
