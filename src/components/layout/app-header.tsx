@@ -53,7 +53,7 @@ export function AppHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-10 flex items-center h-16 px-4 border-b bg-secondary/80 backdrop-blur-sm sm:px-6">
+    <header className="sticky top-0 z-10 flex items-center h-16 px-4 border-b bg-sidebar sm:px-6">
       {isMobile && <SidebarTrigger />}
       <div className="flex-1" />
       <div className="flex items-center gap-4">
