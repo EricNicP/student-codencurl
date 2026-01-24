@@ -3,7 +3,7 @@
 import { useAuth } from "@/contexts/AuthContext"
 import { db } from "@/lib/firebase"
 import { Gpa } from "@/lib/types"
-import { onValue, ref, query, orderByChild, equalTo } from "firebase/database"
+import { onValue, ref } from "firebase/database"
 import React, { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -16,15 +16,14 @@ export default function GpaPage() {
   const [overallGpa, setOverallGpa] = useState<number | null>(null)
 
   useEffect(() => {
-    if (!user?.email) {
+    if (!user?.uid) {
         setLoading(false);
         return;
     }
 
-    const gpaRef = ref(db, 'gpa')
-    const userGpaQuery = query(gpaRef, orderByChild('email'), equalTo(user.email))
+    const gpaRef = ref(db, `users/${user.uid}/gpa`);
 
-    const unsubscribe = onValue(userGpaQuery, (snapshot) => {
+    const unsubscribe = onValue(gpaRef, (snapshot) => {
       const data = snapshot.val()
       if (data) {
         const gpaList: Gpa[] = Object.entries(data).map(([id, value]) => ({

@@ -34,21 +34,19 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user?.email) {
+    if (!user?.uid) {
       setLoading(false);
       return;
     }
     
     const refs = {
         activities: ref(db, 'participated_events'),
-        gpa: ref(db, 'gpa'),
-        attendance: ref(db, 'attendance'),
+        gpa: ref(db, `users/${user.uid}/gpa`),
+        attendance: ref(db, `users/${user.uid}/attendance`),
         upcomingEvents: ref(db, 'events'),
     };
 
     const userActivitiesQuery = query(refs.activities, orderByChild('uid'), equalTo(user.uid));
-    const userGpaQuery = query(refs.gpa, orderByChild('email'), equalTo(user.email));
-    const userAttendanceQuery = query(refs.attendance, orderByChild('email'), equalTo(user.email));
     const upcomingEventsQuery = query(refs.upcomingEvents, limitToFirst(4));
     
     let loadedCount = 0;
@@ -83,7 +81,7 @@ export default function DashboardPage() {
       checkAllLoaded();
     }, () => checkAllLoaded());
 
-    const unsubGpa = onValue(userGpaQuery, (snapshot) => {
+    const unsubGpa = onValue(refs.gpa, (snapshot) => {
         const data = snapshot.val();
         if (data) {
             const gpaList: Gpa[] = Object.values(data);
@@ -99,7 +97,7 @@ export default function DashboardPage() {
         checkAllLoaded();
     }, () => checkAllLoaded());
 
-    const unsubAttendance = onValue(userAttendanceQuery, (snapshot) => {
+    const unsubAttendance = onValue(refs.attendance, (snapshot) => {
         const data = snapshot.val();
         if(data) {
             const attendanceList: Attendance[] = Object.values(data);

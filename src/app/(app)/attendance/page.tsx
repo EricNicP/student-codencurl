@@ -3,7 +3,7 @@
 import { useAuth } from "@/contexts/AuthContext"
 import { db } from "@/lib/firebase"
 import { Attendance } from "@/lib/types"
-import { onValue, ref, query, orderByChild, equalTo } from "firebase/database"
+import { onValue, ref } from "firebase/database"
 import React, { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -17,12 +17,11 @@ export default function AttendancePage() {
   const [overallAttendance, setOverallAttendance] = useState<number | null>(null)
 
   useEffect(() => {
-    if (!user?.email) return
+    if (!user?.uid) return
 
-    const attendanceRef = ref(db, 'attendance')
-    const userAttendanceQuery = query(attendanceRef, orderByChild('email'), equalTo(user.email))
+    const attendanceRef = ref(db, `users/${user.uid}/attendance`);
 
-    const unsubscribe = onValue(userAttendanceQuery, (snapshot) => {
+    const unsubscribe = onValue(attendanceRef, (snapshot) => {
       const data = snapshot.val()
       if (data) {
         const attendanceList: Attendance[] = Object.entries(data).map(([id, value]) => ({

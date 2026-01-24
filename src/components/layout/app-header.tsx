@@ -32,7 +32,7 @@ export function AppHeader() {
   };
 
   const handleSeed = async () => {
-    if (!user?.email) {
+    if (!user) {
       toast({
         variant: "destructive",
         title: "Authentication Error",
@@ -41,7 +41,7 @@ export function AppHeader() {
       return;
     }
     try {
-      await seedDatabase(user.email);
+      await seedDatabase(user.uid);
       toast({
         title: 'Database Seeded',
         description: 'Sample data has been added for your account.',

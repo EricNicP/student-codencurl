@@ -20,14 +20,12 @@ export interface ActivityEvent {
 
 export interface Gpa {
   id:string;
-  email: string;
   gpa: number;
   semester: string;
 }
 
 export interface Attendance {
   id: string;
-  email: string;
   percentage: number;
   present: number;
   total: number;
