@@ -180,7 +180,7 @@ export default function GpaPage() {
                       <FormItem>
                         <FormLabel>GPA</FormLabel>
                         <FormControl>
-                          <Input type="number" step="0.01" placeholder="e.g., 3.85" {...field} />
+                          <Input type="number" step="0.01" placeholder="e.g., 3.85" {...field} value={field.value ?? ''} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
