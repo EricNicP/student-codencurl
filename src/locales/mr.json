@@ -196,5 +196,19 @@
   "no_exams_found": "कोणतीही परीक्षा आढळली नाही",
   "no_exams_found_desc": "तुमच्या नियोजित परीक्षा येथे दिसतील. डेटाबेस सीड करून पहा!",
   "toast_plan_gen_failed_title": "योजना निर्मिती अयशस्वी",
-  "toast_plan_gen_failed_desc": "यावेळी अभ्यास योजना तयार करता आली नाही."
+  "toast_plan_gen_failed_desc": "यावेळी अभ्यास योजना तयार करता आली नाही.",
+  "resume_impact_score": "रेझ्युमे प्रभाव स्कोअर",
+  "resume_score_title": "स्मार्ट रेझ्युमे प्रभाव स्कोअर",
+  "resume_score_desc": "आपल्या सत्यापित प्रोफाइलवर आधारित आपल्या रेझ्युमेच्या सामर्थ्याचे एआय-चालित मूल्यांकन मिळवा.",
+  "calculate_score": "माझा प्रभाव स्कोअर मोजा",
+  "calculating_score": "स्कोअर मोजत आहे...",
+  "your_impact_score": "तुमचा रेझ्युमे प्रभाव स्कोअर आहे",
+  "level_emerging": "उदयोन्मुख",
+  "level_competitive": "स्पर्धात्मक",
+  "level_job-ready": "नोकरीसाठी सज्ज",
+  "your_strengths": "तुमची सामर्थ्ये",
+  "areas_for_improvement": "सुधारणेसाठी क्षेत्रे",
+  "actionable_recommendations": "कृती करण्यायोग्य शिफारसी",
+  "toast_score_gen_failed_title": "स्कोअर निर्मिती अयशस्वी",
+  "toast_score_gen_failed_desc": "यावेळी तुमचा रेझ्युमे प्रभाव स्कोअर तयार करता आला नाही."
 }

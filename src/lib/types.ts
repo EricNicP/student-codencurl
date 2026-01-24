@@ -82,3 +82,11 @@ export interface StudyPlan {
   summary: string;
   studyPlan: StudySession[];
 }
+
+export interface ResumeImpactScore {
+  score: number;
+  level: 'Emerging' | 'Competitive' | 'Job-Ready';
+  strengths: string[];
+  gaps: string[];
+  recommendations: string[];
+}

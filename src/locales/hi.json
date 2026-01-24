@@ -196,5 +196,19 @@
   "no_exams_found": "कोई परीक्षा नहीं मिली",
   "no_exams_found_desc": "आपकी निर्धारित परीक्षाएं यहां दिखाई देंगी। डेटाबेस सीड करने का प्रयास करें!",
   "toast_plan_gen_failed_title": "योजना बनाने में विफल",
-  "toast_plan_gen_failed_desc": "इस समय एक अध्ययन योजना नहीं बनाई जा सकी।"
+  "toast_plan_gen_failed_desc": "इस समय एक अध्ययन योजना नहीं बनाई जा सकी।",
+  "resume_impact_score": "रिज्यूमे प्रभाव स्कोर",
+  "resume_score_title": "स्मार्ट रिज्यूमे प्रभाव स्कोर",
+  "resume_score_desc": "अपने सत्यापित प्रोफ़ाइल के आधार पर अपने रिज्यूमे की ताकत का एआई-चालित मूल्यांकन प्राप्त करें।",
+  "calculate_score": "मेरा प्रभाव स्कोर गणना करें",
+  "calculating_score": "स्कोर की गणना हो रही है...",
+  "your_impact_score": "आपका रिज्यूमे प्रभाव स्कोर है",
+  "level_emerging": "उभरता हुआ",
+  "level_competitive": "प्रतिस्पर्धी",
+  "level_job-ready": "नौकरी के लिए तैयार",
+  "your_strengths": "आपकी ताकत",
+  "areas_for_improvement": "सुधार के लिए क्षेत्र",
+  "actionable_recommendations": "कार्रवाई योग्य सिफारिशें",
+  "toast_score_gen_failed_title": "स्कोर बनाने में विफल",
+  "toast_score_gen_failed_desc": "इस समय आपका रिज्यूमे प्रभाव स्कोर नहीं बनाया जा सका।"
 }

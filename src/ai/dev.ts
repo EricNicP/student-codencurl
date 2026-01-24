@@ -6,3 +6,4 @@ import '@/ai/flows/achievement-summarizer-flow';
 import '@/ai/flows/career-recommender-flow';
 import '@/ai/flows/academic-coach-flow';
 import '@/ai/flows/exam-study-plan-flow';
+import '@/ai/flows/resume-impact-score-flow';

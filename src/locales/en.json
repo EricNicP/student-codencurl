@@ -196,5 +196,19 @@
   "no_exams_found": "No Exams Found",
   "no_exams_found_desc": "Your scheduled exams will appear here. Try seeding the database!",
   "toast_plan_gen_failed_title": "Plan Generation Failed",
-  "toast_plan_gen_failed_desc": "Could not generate a study plan at this time."
+  "toast_plan_gen_failed_desc": "Could not generate a study plan at this time.",
+  "resume_impact_score": "Resume Impact Score",
+  "resume_score_title": "Smart Resume Impact Score",
+  "resume_score_desc": "Get an AI-driven evaluation of your resume's strength based on your verified profile.",
+  "calculate_score": "Calculate My Impact Score",
+  "calculating_score": "Calculating Score...",
+  "your_impact_score": "Your Resume Impact Score is",
+  "level_emerging": "Emerging",
+  "level_competitive": "Competitive",
+  "level_job-ready": "Job-Ready",
+  "your_strengths": "Your Strengths",
+  "areas_for_improvement": "Areas for Improvement",
+  "actionable_recommendations": "Actionable Recommendations",
+  "toast_score_gen_failed_title": "Score Generation Failed",
+  "toast_score_gen_failed_desc": "Could not generate your Resume Impact Score at this time."
 }
