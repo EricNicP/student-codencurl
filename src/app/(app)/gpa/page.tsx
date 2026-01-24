@@ -3,12 +3,22 @@
 import { useAuth } from "@/contexts/AuthContext"
 import { db } from "@/lib/firebase"
 import { Gpa } from "@/lib/types"
-import { onValue, ref, push } from "firebase/database"
+import { onValue, ref, push, remove } from "firebase/database"
 import React, { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { GraduationCap, PlusCircle } from "lucide-react"
+import { GraduationCap, PlusCircle, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import {
   Dialog,
   DialogContent,
@@ -39,12 +49,15 @@ export default function GpaPage() {
   const [gpaRecords, setGpaRecords] = useState<Gpa[]>([])
   const [loading, setLoading] = useState(true)
   const [overallGpa, setOverallGpa] = useState<number | null>(null)
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [selectedRecordId, setSelectedRecordId] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof gpaFormSchema>>({
     resolver: zodResolver(gpaFormSchema),
     defaultValues: {
       semester: "",
+      gpa: undefined,
     },
   });
 
@@ -103,8 +116,8 @@ export default function GpaPage() {
             description: "Your new GPA record has been added.",
         });
 
-        form.reset();
-        setIsDialogOpen(false); // Close dialog on success
+        form.reset({ semester: "", gpa: undefined });
+        setIsAddDialogOpen(false); // Close dialog on success
     } catch (error: any) {
         toast({
             variant: "destructive",
@@ -113,6 +126,40 @@ export default function GpaPage() {
         });
     }
   }
+
+  async function handleDeleteRecord() {
+    if (!user || !selectedRecordId) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not delete the record. User or record not found.",
+      });
+      return;
+    }
+
+    try {
+      const recordRef = ref(db, `users/${user.uid}/gpa/${selectedRecordId}`);
+      await remove(recordRef);
+      toast({
+        title: "Record Deleted",
+        description: "The GPA record has been successfully removed.",
+      });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Deletion Failed",
+        description: error.message || "An unexpected error occurred.",
+      });
+    } finally {
+      setIsDeleteDialogOpen(false);
+      setSelectedRecordId(null);
+    }
+  }
+
+  const openDeleteDialog = (id: string) => {
+    setSelectedRecordId(id);
+    setIsDeleteDialogOpen(true);
+  };
 
 
   if (loading) {
@@ -144,7 +191,7 @@ export default function GpaPage() {
             </CardTitle>
             <CardDescription>Your overall and semester-wise GPA.</CardDescription>
           </div>
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
               <Button variant="outline" size="sm">
                 <PlusCircle className="w-4 h-4 mr-2" />
@@ -180,7 +227,7 @@ export default function GpaPage() {
                       <FormItem>
                         <FormLabel>GPA</FormLabel>
                         <FormControl>
-                          <Input type="number" step="0.01" placeholder="e.g., 3.85" {...field} value={field.value ?? ''} />
+                          <Input type="number" step="0.01" placeholder="e.g., 8.5" {...field} value={field.value ?? ''} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -213,8 +260,13 @@ export default function GpaPage() {
                 {gpaRecords.sort((a,b) => b.semester.localeCompare(a.semester)).map(record => (
                     <Card key={record.id}>
                     <CardContent className="p-4 flex justify-between items-center">
-                        <p className="font-medium">{record.semester}</p>
-                        <p className="text-xl font-bold">{record.gpa.toFixed(2)}</p>
+                        <div>
+                          <p className="font-medium">{record.semester}</p>
+                          <p className="font-bold text-lg">{record.gpa.toFixed(2)}</p>
+                        </div>
+                        <Button variant="ghost" size="icon" onClick={() => openDeleteDialog(record.id)}>
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                        </Button>
                     </CardContent>
                     </Card>
                 ))}
@@ -225,6 +277,23 @@ export default function GpaPage() {
           </div>
         </CardContent>
       </Card>
+
+       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete this GPA record.
+            </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteRecord} className="bg-destructive hover:bg-destructive/90">
+                Delete
+            </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
