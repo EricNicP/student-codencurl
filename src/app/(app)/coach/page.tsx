@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from "react"
@@ -83,11 +82,11 @@ export default function CoachPage() {
     }, [user])
 
     const handleGetPlan = async () => {
-        if (dataLoading) {
+        if (gpaRecords.length === 0 && attendanceRecords.length === 0) {
             toast({
                 variant: "destructive",
-                title: t('toast_error_title'),
-                description: t('toast_coach_data_error_desc'),
+                title: t('toast_coach_no_data_title'),
+                description: t('toast_coach_no_data_desc'),
             });
             return;
         }

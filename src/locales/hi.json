@@ -175,5 +175,7 @@
   "your_action_plan": "आपकी कार्य योजना",
   "toast_coach_data_error_desc": "एक योजना बनाने के लिए आपका अकादमिक डेटा लोड नहीं किया जा सका। कृपया पुनः प्रयास करें।",
   "toast_coach_gen_failed_title": "योजना बनाने में विफल",
-  "toast_coach_gen_failed_desc": "इस समय एक अकादमिक योजना नहीं बनाई जा सकी।"
+  "toast_coach_gen_failed_desc": "इस समय एक अकादमिक योजना नहीं बनाई जा सकी।",
+  "toast_coach_no_data_title": "अपर्याप्त डेटा",
+  "toast_coach_no_data_desc": "एआई कोच को योजना बनाने के लिए आपके पास कुछ जीपीए या उपस्थिति रिकॉर्ड होना चाहिए।"
 }

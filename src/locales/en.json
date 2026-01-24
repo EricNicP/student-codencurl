@@ -175,5 +175,7 @@
   "your_action_plan": "Your Action Plan",
   "toast_coach_data_error_desc": "Could not load your academic data to generate a plan. Please try again.",
   "toast_coach_gen_failed_title": "Plan Generation Failed",
-  "toast_coach_gen_failed_desc": "Could not generate an academic plan at this time."
+  "toast_coach_gen_failed_desc": "Could not generate an academic plan at this time.",
+  "toast_coach_no_data_title": "Not Enough Data",
+  "toast_coach_no_data_desc": "You need to have some GPA or attendance records for the AI coach to generate a plan."
 }
