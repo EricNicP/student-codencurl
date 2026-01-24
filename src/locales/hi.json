@@ -165,5 +165,15 @@
   "suggested_next_steps": "सुझाए गए अगले चरण",
   "toast_career_data_error_desc": "सुझाव उत्पन्न करने के लिए आपका प्रोफ़ाइल डेटा लोड नहीं किया जा सका। कृपया पुनः प्रयास करें।",
   "toast_career_gen_failed_title": "सुझाव बनाने में विफल",
-  "toast_career_gen_failed_desc": "इस समय करियर सुझाव नहीं बनाए जा सके।"
+  "toast_career_gen_failed_desc": "इस समय करियर सुझाव नहीं बनाए जा सके।",
+  "ai_academic_coach": "एआई अकादमिक कोच",
+  "ai_academic_coach_desc": "अपने सीखने के अंतराल को पहचानने और बंद करने के लिए हमारे एआई से एक व्यक्तिगत अध्ययन योजना प्राप्त करें।",
+  "get_my_plan": "मेरी व्यक्तिगत योजना प्राप्त करें",
+  "generating_plan": "योजना बना रहा हूँ...",
+  "here_is_your_plan": "यहां आपकी व्यक्तिगत योजना है:",
+  "identified_area_for_improvement": "सुधार के लिए पहचाना गया क्षेत्र",
+  "your_action_plan": "आपकी कार्य योजना",
+  "toast_coach_data_error_desc": "एक योजना बनाने के लिए आपका अकादमिक डेटा लोड नहीं किया जा सका। कृपया पुनः प्रयास करें।",
+  "toast_coach_gen_failed_title": "योजना बनाने में विफल",
+  "toast_coach_gen_failed_desc": "इस समय एक अकादमिक योजना नहीं बनाई जा सकी।"
 }

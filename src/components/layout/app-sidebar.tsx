@@ -8,7 +8,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
-import { BookUser, FilePlus2, LayoutDashboard, User, GraduationCap, ClipboardCheck, ListChecks, CalendarDays, Briefcase } from 'lucide-react';
+import { BookUser, FilePlus2, LayoutDashboard, User, GraduationCap, ClipboardCheck, ListChecks, CalendarDays, Briefcase, BrainCircuit } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -21,6 +21,7 @@ const menuItems = [
   { href: '/activities', label: 'my_activities', icon: ListChecks },
   { href: '/submit-activity', label: 'submit_activity', icon: FilePlus2 },
   { href: '/career', label: 'career_advisor', icon: Briefcase },
+  { href: '/coach', label: 'ai_academic_coach', icon: BrainCircuit },
   { href: '/profile', label: 'profile', icon: User },
 ];
 

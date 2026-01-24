@@ -4,3 +4,4 @@
 import '@/ai/flows/attendance-predictor-flow';
 import '@/ai/flows/achievement-summarizer-flow';
 import '@/ai/flows/career-recommender-flow';
+import '@/ai/flows/academic-coach-flow';

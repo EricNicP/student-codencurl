@@ -165,5 +165,15 @@
   "suggested_next_steps": "सुचविलेले पुढील टप्पे",
   "toast_career_data_error_desc": "सूचना तयार करण्यासाठी आपला प्रोफाइल डेटा लोड करता आला नाही. कृपया पुन्हा प्रयत्न करा.",
   "toast_career_gen_failed_title": "सूचना तयार करण्यात अयशस्वी",
-  "toast_career_gen_failed_desc": "यावेळी करिअर सूचना तयार करता आल्या नाहीत."
+  "toast_career_gen_failed_desc": "यावेळी करिअर सूचना तयार करता आल्या नाहीत.",
+  "ai_academic_coach": "एआय शैक्षणिक प्रशिक्षक",
+  "ai_academic_coach_desc": "आपले शिकण्याचे अंतर ओळखण्यासाठी आणि बंद करण्यासाठी आमच्या एआयकडून वैयक्तिकृत अभ्यास योजना मिळवा.",
+  "get_my_plan": "माझी वैयक्तिकृत योजना मिळवा",
+  "generating_plan": "योजना तयार होत आहे...",
+  "here_is_your_plan": "येथे आपली वैयक्तिकृत योजना आहे:",
+  "identified_area_for_improvement": "सुधारणेसाठी ओळखलेले क्षेत्र",
+  "your_action_plan": "आपली कृती योजना",
+  "toast_coach_data_error_desc": "एक योजना तयार करण्यासाठी आपला शैक्षणिक डेटा लोड करता आला नाही. कृपया पुन्हा प्रयत्न करा.",
+  "toast_coach_gen_failed_title": "योजना तयार करण्यात अयशस्वी",
+  "toast_coach_gen_failed_desc": "यावेळी शैक्षणिक योजना तयार करता आली नाही."
 }

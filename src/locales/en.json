@@ -165,5 +165,15 @@
   "suggested_next_steps": "Suggested Next Steps",
   "toast_career_data_error_desc": "Could not load your profile data to generate suggestions. Please try again.",
   "toast_career_gen_failed_title": "Suggestion Generation Failed",
-  "toast_career_gen_failed_desc": "Could not generate career suggestions at this time."
+  "toast_career_gen_failed_desc": "Could not generate career suggestions at this time.",
+  "ai_academic_coach": "AI Academic Coach",
+  "ai_academic_coach_desc": "Get a personalized study plan from our AI to identify and close your learning gaps.",
+  "get_my_plan": "Get My Personalized Plan",
+  "generating_plan": "Generating Plan...",
+  "here_is_your_plan": "Here is your personalized plan:",
+  "identified_area_for_improvement": "Identified Area for Improvement",
+  "your_action_plan": "Your Action Plan",
+  "toast_coach_data_error_desc": "Could not load your academic data to generate a plan. Please try again.",
+  "toast_coach_gen_failed_title": "Plan Generation Failed",
+  "toast_coach_gen_failed_desc": "Could not generate an academic plan at this time."
 }
