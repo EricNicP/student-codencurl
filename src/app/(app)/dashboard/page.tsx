@@ -101,8 +101,10 @@ export default function DashboardPage() {
         const data = snapshot.val();
         if(data) {
             const attendanceList: Attendance[] = Object.values(data);
-            if(attendanceList.length > 0 && attendanceList[0].percentage) {
-                setAttendance(attendanceList[0].percentage);
+            if(attendanceList.length > 0) {
+                const totalPercentage = attendanceList.reduce((acc, record) => acc + record.percentage, 0);
+                const averageAttendance = Math.round(totalPercentage / attendanceList.length);
+                setAttendance(averageAttendance);
             } else {
                 setAttendance(0);
             }
@@ -295,3 +297,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    
