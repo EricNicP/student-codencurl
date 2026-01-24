@@ -26,17 +26,25 @@ const formSchema = z.object({
   locationType: z.enum(["college", "outside"], {
     required_error: "You need to select a location type.",
   }),
-  location: z.string().optional(),
-}).refine(
-  (data) => {
+  institutionName: z.string().optional(),
+  place: z.string().optional(),
+}).superRefine((data, ctx) => {
     if (data.locationType === "outside") {
-      return !!data.location && data.location.trim().length > 0;
+      if (!data.institutionName || data.institutionName.trim().length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Institution name is required for an outside event.",
+          path: ["institutionName"],
+        });
+      }
+      if (!data.place || data.place.trim().length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Place/Address is required for an outside event.",
+          path: ["place"],
+        });
+      }
     }
-    return true;
-  },
-  {
-    message: "Location is required for an outside event.",
-    path: ["location"],
   }
 );
 
@@ -60,7 +68,8 @@ export default function SubmitActivityPage() {
     defaultValues: {
       title: "",
       description: "",
-      location: "",
+      institutionName: "",
+      place: "",
     },
   })
 
@@ -90,7 +99,8 @@ export default function SubmitActivityPage() {
       };
 
       if (values.locationType === 'outside') {
-        dataToPush.location = values.location;
+        dataToPush.institutionName = values.institutionName;
+        dataToPush.place = values.place;
       }
 
       await push(activitiesRef, dataToPush);
@@ -225,19 +235,34 @@ export default function SubmitActivityPage() {
               />
 
               {locationType === "outside" && (
-                <FormField
-                  control={form.control}
-                  name="location"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Event Address</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., 123 Main St, Anytown, USA" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="space-y-6">
+                  <FormField
+                    control={form.control}
+                    name="institutionName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Institution Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., Google" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="place"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Place / Address</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., 123 Main St, Anytown, USA" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
               )}
 
               <div className="flex justify-end">

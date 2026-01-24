@@ -17,7 +17,8 @@ export interface ActivityEvent {
   image?: string;
   keywords?: string[];
   locationType?: 'college' | 'outside';
-  location?: string;
+  institutionName?: string;
+  place?: string;
 }
 
 export interface Gpa {
