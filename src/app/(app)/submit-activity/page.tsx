@@ -3,20 +3,24 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { DatePicker } from "@/components/ui/date-picker"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { useAuth } from "@/contexts/AuthContext"
 import { useToast } from "@/hooks/use-toast"
-import { db } from "@/lib/firebase"
+import { db, storage } from "@/lib/firebase"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { format } from "date-fns"
-import { push, ref } from "firebase/database"
+import { push, ref as databaseRef } from "firebase/database"
+import { ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ACCEPTED_FILE_TYPES = ["image/jpeg", "image/png", "application/pdf"];
 
 const formSchema = z.object({
   title: z.string().min(3, { message: "Title must be at least 3 characters." }),
@@ -28,6 +32,12 @@ const formSchema = z.object({
   }),
   institutionName: z.string().optional(),
   place: z.string().optional(),
+  certificate: z.any().optional()
+    .refine((files) => !files || files.length === 0 || files[0].size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
+    .refine(
+      (files) => !files || files.length === 0 || ACCEPTED_FILE_TYPES.includes(files[0].type),
+      "Only .jpg, .png, and .pdf files are accepted."
+    ),
 }).superRefine((data, ctx) => {
     if (data.locationType === "outside") {
       if (!data.institutionName || data.institutionName.trim().length === 0) {
@@ -86,7 +96,17 @@ export default function SubmitActivityPage() {
     }
 
     try {
-      const activitiesRef = ref(db, "participated_events");
+      let certificateUrl: string | undefined = undefined;
+      const certificateFile = values.certificate?.[0];
+
+      if (certificateFile) {
+        const filePath = `certificates/${user.uid}/${Date.now()}-${certificateFile.name}`;
+        const fileRef = storageRef(storage, filePath);
+        const uploadResult = await uploadBytes(fileRef, certificateFile);
+        certificateUrl = await getDownloadURL(uploadResult.ref);
+      }
+
+      const activitiesRef = databaseRef(db, "participated_events");
       
       const dataToPush: any = {
         uid: user.uid,
@@ -101,6 +121,10 @@ export default function SubmitActivityPage() {
       if (values.locationType === 'outside') {
         dataToPush.institutionName = values.institutionName;
         dataToPush.place = values.place;
+      }
+
+      if (certificateUrl) {
+        dataToPush.certificateUrl = certificateUrl;
       }
 
       await push(activitiesRef, dataToPush);
@@ -264,6 +288,27 @@ export default function SubmitActivityPage() {
                   />
                 </div>
               )}
+
+              <FormField
+                control={form.control}
+                name="certificate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Certificate Proof (Optional)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="file"
+                        accept=".pdf, image/png, image/jpeg"
+                        onChange={(e) => field.onChange(e.target.files)}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Upload a PDF, PNG, or JPG file. Max size: 5MB.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <div className="flex justify-end">
                 <Button type="submit" disabled={form.formState.isSubmitting}>
