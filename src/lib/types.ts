@@ -26,6 +26,7 @@ export interface Gpa {
 
 export interface Attendance {
   id: string;
+  course: string;
   percentage: number;
   present: number;
   total: number;

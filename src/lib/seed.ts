@@ -56,12 +56,15 @@ const sampleEvents = {
 };
 
 const sampleGpaData = {
-    'gpa-1': { gpa: 3.8, semester: 'Fall 2023' },
-    'gpa-2': { gpa: 3.9, semester: 'Spring 2024' },
+    'gpa-1': { gpa: 8.5, semester: 'Fall 2023' },
+    'gpa-2': { gpa: 9.2, semester: 'Spring 2024' },
 };
 
 const sampleAttendanceData = {
-    'att-1': { percentage: 95, present: 38, total: 40 },
+    'att-1': { course: 'Advanced Web Topics', percentage: 95, present: 38, total: 40 },
+    'att-2': { course: 'Data Structures & Algorithms', percentage: 90, present: 36, total: 40 },
+    'att-3': { course: 'Cloud Computing', percentage: 100, present: 15, total: 15 },
+    'att-4': { course: 'Mobile Development', percentage: 88, present: 22, total: 25 },
 };
 
 export async function seedDatabase(uid: string) {
