@@ -19,6 +19,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Button } from '../ui/button';
 import { seedDatabase } from '@/lib/seed';
 import { useToast } from '@/hooks/use-toast';
+import { ThemeToggle } from '../theme-toggle';
 
 export function AppHeader() {
   const { isMobile } = useSidebar();
@@ -65,12 +66,13 @@ export function AppHeader() {
     <header className="sticky top-0 z-10 flex items-center h-16 px-4 border-b bg-sidebar sm:px-6">
       {isMobile && <SidebarTrigger />}
       <div className="flex-1" />
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2">
         {pathname === '/attendance' && (
             <Button variant="ghost" size="icon" onClick={handleSeed} aria-label="Seed Database">
             <CloudUpload className="w-5 h-5" />
             </Button>
         )}
+        <ThemeToggle />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative w-10 h-10 rounded-full">
