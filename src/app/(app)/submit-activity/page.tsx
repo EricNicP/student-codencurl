@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { DatePicker } from "@/components/ui/date-picker"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { useAuth } from "@/contexts/AuthContext"
@@ -22,7 +23,23 @@ const formSchema = z.object({
   type: z.string({ required_error: "Please select an activity type." }),
   date: z.date({ required_error: "A date for the activity is required." }),
   description: z.string().min(10, { message: "Description must be at least 10 characters." }),
-})
+  locationType: z.enum(["college", "outside"], {
+    required_error: "You need to select a location type.",
+  }),
+  location: z.string().optional(),
+}).refine(
+  (data) => {
+    if (data.locationType === "outside") {
+      return !!data.location && data.location.trim().length > 0;
+    }
+    return true;
+  },
+  {
+    message: "Location is required for an outside event.",
+    path: ["location"],
+  }
+);
+
 
 const activityTypes = [
     "Conferences and workshops",
@@ -43,8 +60,11 @@ export default function SubmitActivityPage() {
     defaultValues: {
       title: "",
       description: "",
+      location: "",
     },
   })
+
+  const locationType = form.watch("locationType");
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) {
@@ -57,15 +77,23 @@ export default function SubmitActivityPage() {
     }
 
     try {
-      const activitiesRef = ref(db, "participated_events")
-      await push(activitiesRef, {
+      const activitiesRef = ref(db, "participated_events");
+      
+      const dataToPush: any = {
         uid: user.uid,
         title: values.title,
         type: values.type,
         date: format(values.date, "yyyy-MM-dd"),
         description: values.description,
         status: "Not-Verified",
-      })
+        locationType: values.locationType,
+      };
+
+      if (values.locationType === 'outside') {
+        dataToPush.location = values.location;
+      }
+
+      await push(activitiesRef, dataToPush);
 
       toast({
         title: "Activity Submitted",
@@ -160,6 +188,57 @@ export default function SubmitActivityPage() {
                   </FormItem>
                 )}
               />
+
+              <FormField
+                control={form.control}
+                name="locationType"
+                render={({ field }) => (
+                  <FormItem className="space-y-3">
+                    <FormLabel>Event Location</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-col space-y-2"
+                      >
+                        <FormItem className="flex items-center space-x-3 space-y-0">
+                          <FormControl>
+                            <RadioGroupItem value="college" />
+                          </FormControl>
+                          <FormLabel className="font-normal">
+                            Organized by College
+                          </FormLabel>
+                        </FormItem>
+                        <FormItem className="flex items-center space-x-3 space-y-0">
+                          <FormControl>
+                            <RadioGroupItem value="outside" />
+                          </FormControl>
+                          <FormLabel className="font-normal">
+                            Outside Event
+                          </FormLabel>
+                        </FormItem>
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {locationType === "outside" && (
+                <FormField
+                  control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Event Address</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., 123 Main St, Anytown, USA" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
 
               <div className="flex justify-end">
                 <Button type="submit" disabled={form.formState.isSubmitting}>

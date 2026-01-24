@@ -16,6 +16,8 @@ export interface ActivityEvent {
   status: 'Verified' | 'Not-Verified';
   image?: string;
   keywords?: string[];
+  locationType?: 'college' | 'outside';
+  location?: string;
 }
 
 export interface Gpa {
