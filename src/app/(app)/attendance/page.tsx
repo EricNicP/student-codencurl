@@ -7,11 +7,16 @@ import { onValue, ref } from "firebase/database"
 import React, { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ClipboardCheck } from "lucide-react"
+import { ClipboardCheck, Loader2, Sparkles } from "lucide-react"
 import { Progress } from "@/components/ui/progress"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { useToast } from "@/hooks/use-toast"
+import { predictAttendance, AttendancePredictorOutput } from "@/ai/flows/attendance-predictor-flow"
 
 const monthOrder = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -22,9 +27,16 @@ type GroupedAttendance = {
 }
 
 export default function AttendancePage() {
-  const { user } = useAuth()
-  const [rawRecords, setRawRecords] = useState<Attendance[]>([])
-  const [loading, setLoading] = useState(true)
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [rawRecords, setRawRecords] = useState<Attendance[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const [prediction, setPrediction] = useState<AttendancePredictorOutput | null>(null);
+  const [isPredicting, setIsPredicting] = useState(false);
+  const [isPredictionDialogOpen, setIsPredictionDialogOpen] = useState(false);
+  const [selectedCourseForPrediction, setSelectedCourseForPrediction] = useState<string | null>(null);
+
 
   useEffect(() => {
     if (!user?.uid) {
@@ -50,6 +62,32 @@ export default function AttendancePage() {
 
     return () => unsubscribe()
   }, [user])
+
+  async function handleGetPrediction(record: Attendance) {
+    if (!record) return;
+
+    setIsPredicting(true);
+    setSelectedCourseForPrediction(record.course);
+    try {
+        const result = await predictAttendance({
+            course: record.course,
+            present: record.present,
+            total: record.total,
+        });
+        setPrediction(result);
+        setIsPredictionDialogOpen(true);
+    } catch (error) {
+        console.error("Prediction failed:", error);
+        toast({
+            variant: "destructive",
+            title: "AI Prediction Failed",
+            description: "Could not get an attendance prediction at this time.",
+        });
+    } finally {
+        setIsPredicting(false);
+    }
+}
+
 
   const overallAttendance = rawRecords.length > 0
     ? Math.round(rawRecords.reduce((acc, r) => acc + r.percentage, 0) / rawRecords.length)
@@ -156,9 +194,32 @@ export default function AttendancePage() {
                                                     <TableCell>{record.present}</TableCell>
                                                     <TableCell>{record.total}</TableCell>
                                                     <TableCell className="text-right">
-                                                        <div className="flex items-center justify-end gap-3">
+                                                        <div className="flex items-center justify-end gap-2">
                                                             <span className="font-semibold">{record.percentage}%</span>
                                                             <Progress value={record.percentage} className="h-2 w-20" />
+                                                             {record.percentage < 75 && (
+                                                                <TooltipProvider>
+                                                                    <Tooltip>
+                                                                        <TooltipTrigger asChild>
+                                                                            <Button
+                                                                                variant="ghost"
+                                                                                size="icon"
+                                                                                onClick={() => handleGetPrediction(record)}
+                                                                                disabled={isPredicting && selectedCourseForPrediction === record.course}
+                                                                            >
+                                                                                {isPredicting && selectedCourseForPrediction === record.course ? (
+                                                                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                                                                ) : (
+                                                                                    <Sparkles className="w-4 h-4 text-primary" />
+                                                                                )}
+                                                                            </Button>
+                                                                        </TooltipTrigger>
+                                                                        <TooltipContent>
+                                                                            <p>Get AI Attendance Advice</p>
+                                                                        </TooltipContent>
+                                                                    </Tooltip>
+                                                                </TooltipProvider>
+                                                            )}
                                                         </div>
                                                     </TableCell>
                                                 </TableRow>
@@ -185,6 +246,30 @@ export default function AttendancePage() {
           )}
         </CardContent>
       </Card>
+      <Dialog open={isPredictionDialogOpen} onOpenChange={setIsPredictionDialogOpen}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2">
+                        <Sparkles className="text-primary" />
+                        AI Attendance Advisor
+                    </DialogTitle>
+                    <DialogDescription>
+                        Here's a personalized plan to help you get your attendance for <span className="font-bold">{selectedCourseForPrediction}</span> back on track.
+                    </DialogDescription>
+                </DialogHeader>
+                {prediction && (
+                    <div className="py-4 space-y-4">
+                        <p className="text-muted-foreground">{prediction.explanation}</p>
+                        <div className="p-4 rounded-lg bg-secondary flex items-center justify-center text-center">
+                            <div>
+                                <p className="text-sm text-muted-foreground">This will bring your attendance to</p>
+                                <p className="text-4xl font-bold text-primary">{prediction.newPercentage}%</p>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </DialogContent>
+        </Dialog>
     </div>
   )
 }
