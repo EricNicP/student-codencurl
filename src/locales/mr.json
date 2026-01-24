@@ -128,7 +128,7 @@
   "toast_gpa_add_auth_error": "जीपीए रेकॉर्ड जोडण्यासाठी आपण लॉग इन केलेले असणे आवश्यक आहे.",
   "toast_gpa_add_success_desc": "आपले नवीन जीपीए रेकॉर्ड जोडले गेले आहे.",
   "toast_submission_failed_title": "सबमिशन अयशस्वी",
-  "toast_error_title": "त्रुटी",
+  "toast_error_title": "त्रुटि",
   "toast_gpa_delete_error_desc": "रेकॉर्ड हटवता आले नाही. वापरकर्ता किंवा रेकॉर्ड आढळला नाही.",
   "toast_gpa_delete_success_title": "रेकॉर्ड हटवले",
   "toast_gpa_delete_success_desc": "जीपीए रेकॉर्ड यशस्वीरित्या काढले गेले आहे.",
@@ -147,5 +147,13 @@
   "toast_db_seed_success_title": "डेटाबेस सीड केला",
   "toast_db_seed_success_desc": "आपल्या खात्यासाठी नमुना डेटा जोडला गेला आहे.",
   "toast_db_seed_failed_title": "सीडिंग अयशस्वी",
-  "toast_db_seed_failed_desc": "डेटाबेस सीड करता आला नाही."
+  "toast_db_seed_failed_desc": "डेटाबेस सीड करता आला नाही.",
+  "generate_ai_summary": "एआय सारांश तयार करा",
+  "generating": "तयार होत आहे...",
+  "ai_generated_summary": "एआय-व्युत्पन्न सारांश",
+  "ai_generated_summary_desc": "आपला व्यावसायिक सारांश, एआयद्वारे व्युत्पन्न. कॉपी करा आणि आपल्या रेझ्युमे किंवा व्यावसायिक प्रोफाइलवर वापरा.",
+  "copy_summary": "सारांश कॉपी करा",
+  "toast_summary_copied_title": "सारांश कॉपी केला!",
+  "toast_summary_gen_failed_title": "सारांश तयार करण्यात अयशस्वी",
+  "toast_summary_gen_failed_desc": "यावेळी सारांश तयार करता आला नाही."
 }

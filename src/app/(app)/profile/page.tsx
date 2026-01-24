@@ -3,7 +3,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import {
   Dialog,
   DialogContent,
@@ -26,14 +26,16 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useAuth } from "@/contexts/AuthContext"
 import { useToast } from "@/hooks/use-toast"
 import { db } from "@/lib/firebase"
-import { UserProfile } from "@/lib/types"
+import { UserProfile, ActivityEvent, Gpa, Attendance } from "@/lib/types"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { onValue, ref, update } from "firebase/database"
-import { AtSign, Edit, Phone, Sparkles } from "lucide-react"
+import { onValue, ref, update, query, orderByChild, equalTo } from "firebase/database"
+import { AtSign, Edit, Phone, Sparkles, Copy, Loader2 } from "lucide-react"
 import React, { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
 import { useLanguage } from "@/contexts/LanguageContext"
+import { summarizeAchievements, AchievementSummarizerOutput } from "@/ai/flows/achievement-summarizer-flow"
+import { Textarea } from "@/components/ui/textarea"
 
 const profileFormSchema = z.object({
   fullName: z
@@ -49,11 +51,18 @@ const profileFormSchema = z.object({
 
 export default function ProfilePage() {
   const { user } = useAuth()
-  const { t } = useLanguage();
+  const { t } = useLanguage()
   const [profile, setProfile] = useState<UserProfile | null>(null)
+  const [activities, setActivities] = useState<ActivityEvent[]>([])
+  const [gpaRecords, setGpaRecords] = useState<Gpa[]>([])
+  const [attendance, setAttendance] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const { toast } = useToast()
+
+  const [summary, setSummary] = useState<string>("")
+  const [isGenerating, setIsGenerating] = useState(false)
+  const [isSummaryDialogOpen, setIsSummaryDialogOpen] = useState(false)
 
   const form = useForm<z.infer<typeof profileFormSchema>>({
     resolver: zodResolver(profileFormSchema),
@@ -65,10 +74,30 @@ export default function ProfilePage() {
   })
 
   useEffect(() => {
-    if (!user) return
+    if (!user) {
+      setLoading(false)
+      return
+    }
 
-    const profileRef = ref(db, `users/${user.uid}`)
-    const unsubscribe = onValue(profileRef, (snapshot) => {
+    const refs = {
+      profile: ref(db, `users/${user.uid}`),
+      activities: ref(db, 'participated_events'),
+      gpa: ref(db, `users/${user.uid}/gpa`),
+      attendance: ref(db, `users/${user.uid}/attendance`),
+    };
+
+    const userActivitiesQuery = query(refs.activities, orderByChild('uid'), equalTo(user.uid));
+
+    let loadedCount = 0;
+    const totalToLoad = 4;
+    const checkAllLoaded = () => {
+        loadedCount++;
+        if(loadedCount === totalToLoad) {
+            setLoading(false);
+        }
+    }
+
+    const unsubProfile = onValue(refs.profile, (snapshot) => {
       if (snapshot.exists()) {
         const profileData = snapshot.val() as UserProfile
         setProfile(profileData)
@@ -78,10 +107,46 @@ export default function ProfilePage() {
           interests: profileData.interests?.join(", ") || "",
         })
       }
-      setLoading(false)
-    })
+      checkAllLoaded();
+    }, () => checkAllLoaded());
+    
+    const unsubActivities = onValue(userActivitiesQuery, (snapshot) => {
+      const data = snapshot.val();
+      const activityList: ActivityEvent[] = data ? Object.values(data) : [];
+      setActivities(activityList);
+      checkAllLoaded();
+    }, () => checkAllLoaded());
 
-    return () => unsubscribe()
+    const unsubGpa = onValue(refs.gpa, (snapshot) => {
+      const gpaList: Gpa[] = snapshot.val() ? Object.values(snapshot.val()) : [];
+      setGpaRecords(gpaList);
+      checkAllLoaded();
+    }, () => checkAllLoaded());
+
+    const unsubAttendance = onValue(refs.attendance, (snapshot) => {
+        const data = snapshot.val();
+        if(data) {
+            const attendanceList: Attendance[] = Object.values(data);
+            if(attendanceList.length > 0) {
+                const totalPercentage = attendanceList.reduce((acc, record) => acc + record.percentage, 0);
+                const averageAttendance = Math.round(totalPercentage / attendanceList.length);
+                setAttendance(averageAttendance);
+            } else {
+                setAttendance(0);
+            }
+        } else {
+            setAttendance(0);
+        }
+        checkAllLoaded();
+    }, () => checkAllLoaded());
+
+
+    return () => {
+      unsubProfile();
+      unsubActivities();
+      unsubGpa();
+      unsubAttendance();
+    }
   }, [user, form])
 
   async function onSubmit(values: z.infer<typeof profileFormSchema>) {
@@ -119,6 +184,38 @@ export default function ProfilePage() {
         description: error.message || t('toast_error_desc'),
       })
     }
+  }
+
+  async function handleGenerateSummary() {
+    if (!profile || !user) return;
+    
+    setIsGenerating(true);
+    try {
+        const result = await summarizeAchievements({
+            profile: profile,
+            activities: activities,
+            gpaRecords: gpaRecords,
+            overallAttendance: attendance ?? 0
+        });
+        setSummary(result.summary);
+        setIsSummaryDialogOpen(true);
+    } catch (error) {
+        console.error("Summary generation failed:", error);
+        toast({
+            variant: "destructive",
+            title: t('toast_summary_gen_failed_title'),
+            description: t('toast_summary_gen_failed_desc'),
+        });
+    } finally {
+        setIsGenerating(false);
+    }
+  }
+
+  const handleCopySummary = () => {
+    navigator.clipboard.writeText(summary);
+    toast({
+        title: t('toast_summary_copied_title'),
+    });
   }
 
   const getInitials = (name?: string | null) => {
@@ -179,88 +276,106 @@ export default function ProfilePage() {
     <div className="container mx-auto">
       <Card>
         <CardHeader className="relative items-center space-y-4 text-center">
-          <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-            <DialogTrigger asChild>
-              <Button
+          <div className="absolute top-4 right-4 flex gap-2">
+            <Button
                 variant="outline"
-                size="icon"
-                className="absolute right-4 top-4"
+                onClick={handleGenerateSummary}
+                disabled={isGenerating}
               >
-                <Edit className="h-4 w-4" />
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    {t('generating')}
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    {t('generate_ai_summary')}
+                  </>
+                )}
               </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
-                <DialogTitle>{t('edit_profile')}</DialogTitle>
-                <DialogDescription>
-                  {t('edit_profile_desc')}
-                </DialogDescription>
-              </DialogHeader>
-              <Form {...form}>
-                <form
-                  onSubmit={form.handleSubmit(onSubmit)}
-                  className="space-y-4 py-4"
+            <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
                 >
-                  <FormField
-                    control={form.control}
-                    name="fullName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t('full_name')}</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Jane Doe" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t('phone_number')}</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="tel"
-                            placeholder="555-123-4567"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="interests"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t('interests')}</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="Data Science, Photography"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <DialogFooter>
-                    <Button
-                      type="submit"
-                      disabled={form.formState.isSubmitting}
-                    >
-                      {form.formState.isSubmitting
-                        ? t('saving')
-                        : t('save_changes')}
-                    </Button>
-                  </DialogFooter>
-                </form>
-              </Form>
-            </DialogContent>
-          </Dialog>
+                  <Edit className="h-4 w-4" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>{t('edit_profile')}</DialogTitle>
+                  <DialogDescription>
+                    {t('edit_profile_desc')}
+                  </DialogDescription>
+                </DialogHeader>
+                <Form {...form}>
+                  <form
+                    onSubmit={form.handleSubmit(onSubmit)}
+                    className="space-y-4 py-4"
+                  >
+                    <FormField
+                      control={form.control}
+                      name="fullName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t('full_name')}</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Jane Doe" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="phone"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t('phone_number')}</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="tel"
+                              placeholder="555-123-4567"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="interests"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t('interests')}</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Data Science, Photography"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <DialogFooter>
+                      <Button
+                        type="submit"
+                        disabled={form.formState.isSubmitting}
+                      >
+                        {form.formState.isSubmitting
+                          ? t('saving')
+                          : t('save_changes')}
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                </Form>
+              </DialogContent>
+            </Dialog>
+          </div>
 
           <Avatar className="h-24 w-24 border-2 text-3xl">
             <AvatarImage src={user?.photoURL ?? undefined} />
@@ -269,14 +384,10 @@ export default function ProfilePage() {
           <CardTitle className="text-2xl font-headline">
             {profile.fullName}
           </CardTitle>
+          <CardDescription>{profile.email}</CardDescription>
         </CardHeader>
         <CardContent className="mt-4 space-y-6">
-          <div>
-            <h3 className="flex items-center text-sm font-semibold text-muted-foreground">
-              <AtSign className="mr-2 h-4 w-4" /> {t('email_address')}
-            </h3>
-            <p className="text-lg">{profile.email}</p>
-          </div>
+          
           <div>
             <h3 className="flex items-center text-sm font-semibold text-muted-foreground">
               <Phone className="mr-2 h-4 w-4" /> {t('phone_number')}
@@ -297,6 +408,33 @@ export default function ProfilePage() {
           </div>
         </CardContent>
       </Card>
+
+      <Dialog open={isSummaryDialogOpen} onOpenChange={setIsSummaryDialogOpen}>
+          <DialogContent className="sm:max-w-lg">
+              <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                      <Sparkles className="text-primary" />
+                      {t('ai_generated_summary')}
+                  </DialogTitle>
+                  <DialogDescription>
+                     {t('ai_generated_summary_desc')}
+                  </DialogDescription>
+              </DialogHeader>
+              <div className="py-4 space-y-4">
+                  <Textarea
+                      readOnly
+                      value={summary}
+                      className="w-full h-48 resize-none bg-secondary/50"
+                  />
+              </div>
+              <DialogFooter>
+                  <Button onClick={handleCopySummary}>
+                      <Copy className="mr-2 h-4 w-4" />
+                      {t('copy_summary')}
+                  </Button>
+              </DialogFooter>
+          </DialogContent>
+      </Dialog>
     </div>
   )
 }

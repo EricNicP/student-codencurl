@@ -147,5 +147,13 @@
   "toast_db_seed_success_title": "डेटाबेस सीड किया गया",
   "toast_db_seed_success_desc": "आपके खाते के लिए नमूना डेटा जोड़ा गया है।",
   "toast_db_seed_failed_title": "सीडिंग विफल",
-  "toast_db_seed_failed_desc": "डेटाबेस को सीड नहीं किया जा सका।"
+  "toast_db_seed_failed_desc": "डेटाबेस को सीड नहीं किया जा सका।",
+  "generate_ai_summary": "एआई सारांश उत्पन्न करें",
+  "generating": "उत्पन्न हो रहा है...",
+  "ai_generated_summary": "एआई-जनित सारांश",
+  "ai_generated_summary_desc": "आपका पेशेवर सारांश, एआई द्वारा उत्पन्न। कॉपी करें और इसे अपने बायोडाटा या पेशेवर प्रोफाइल पर उपयोग करें।",
+  "copy_summary": "सारांश कॉपी करें",
+  "toast_summary_copied_title": "सारांश कॉपी किया गया!",
+  "toast_summary_gen_failed_title": "सारांश बनाने में विफल",
+  "toast_summary_gen_failed_desc": "इस समय सारांश नहीं बनाया जा सका।"
 }
