@@ -89,8 +89,7 @@ export default function DashboardPage() {
                       </TableCell>
                       <TableCell className="text-right">
                         <Badge
-                          variant={activity.status === 'Verified' ? 'default' : 'secondary'}
-                          className={cn(activity.status === 'Verified' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800')}
+                          variant={activity.status === 'Verified' ? 'success' : 'secondary'}
                         >
                           {activity.status}
                         </Badge>

@@ -12,7 +12,7 @@ import { BookUser } from 'lucide-react';
 
 export default function Home() {
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-background to-secondary p-4">
       <Card className="w-full max-w-md mx-4">
         <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
