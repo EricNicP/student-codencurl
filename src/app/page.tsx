@@ -11,10 +11,15 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { BookUser } from 'lucide-react';
-import { useLanguage } from '@/contexts/LanguageContext';
+import React from 'react';
 
 export default function Home() {
-  const { t } = useLanguage();
+  const [year, setYear] = React.useState(new Date().getFullYear());
+
+  React.useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
+  
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-background via-secondary/20 to-background p-4">
       <Card className="w-full max-w-md mx-4 border-primary/20 shadow-lg shadow-primary/10">
@@ -25,22 +30,22 @@ export default function Home() {
                 </div>
             </div>
           <CardTitle className="text-3xl font-headline">
-            {t('landing_title')}
+            Student Activity Tracker
           </CardTitle>
           <CardDescription>
-            {t('landing_description')}
+            Your central hub to manage and showcase your achievements.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <Button asChild size="lg">
-            <Link href="/login">{t('login')}</Link>
+            <Link href="/login">Log In</Link>
           </Button>
           <Button asChild variant="secondary" size="lg">
-            <Link href="/signup">{t('signup')}</Link>
+            <Link href="/signup">Sign Up</Link>
           </Button>
         </CardContent>
         <CardFooter className="justify-center text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} {t('landing_title')}</p>
+          <p>© {year} Student Activity Tracker</p>
         </CardFooter>
       </Card>
     </div>
