@@ -25,12 +25,12 @@ const formSchema = z.object({
 })
 
 const activityTypes = [
-    "Certifications earned",
-    "Conferences and workshops attended",
-    "Projects",
-    "Hackathons",
-    "Volunteering",
-    "Others"
+    "Conferences and workshops",
+    "Certifications",
+    "Club Activities",
+    "Competitions",
+    "Leadership Roles",
+    "Community Service",
 ];
 
 export default function SubmitActivityPage() {

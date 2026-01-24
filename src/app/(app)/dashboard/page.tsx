@@ -7,18 +7,28 @@ import { useAuth } from '@/contexts/AuthContext';
 import { db } from '@/lib/firebase';
 import { ActivityEvent, Gpa, Attendance } from '@/lib/types';
 import { onValue, ref, query, orderByChild, equalTo } from 'firebase/database';
-import { FileText, GraduationCap, ClipboardCheck } from 'lucide-react';
+import { FileText, GraduationCap, ClipboardCheck, Users, Award, Coffee, Trophy, UserCheck, Heart } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Progress } from '@/components/ui/progress';
 
+const eventCategories = [
+    { name: "Conferences and workshops", icon: Users },
+    { name: "Certifications", icon: Award },
+    { name: "Club Activities", icon: Coffee },
+    { name: "Competitions", icon: Trophy },
+    { name: "Leadership Roles", icon: UserCheck },
+    { name: "Community Service", icon: Heart },
+];
+
 export default function DashboardPage() {
   const { user } = useAuth();
   const [activities, setActivities] = useState<ActivityEvent[]>([]);
   const [gpa, setGpa] = useState<number | null>(null);
   const [attendance, setAttendance] = useState<number | null>(null);
+  const [activityCounts, setActivityCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -54,6 +64,18 @@ export default function DashboardPage() {
           ...(value as Omit<ActivityEvent, 'id'>),
         })).sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()) : [];
       setActivities(activityList);
+
+      const counts = eventCategories.reduce((acc, category) => {
+          acc[category.name] = 0;
+          return acc;
+      }, {} as Record<string, number>);
+
+      activityList.forEach(activity => {
+          if (counts.hasOwnProperty(activity.type)) {
+              counts[activity.type]++;
+          }
+      });
+      setActivityCounts(counts);
       checkAllLoaded();
     }, () => checkAllLoaded());
 
@@ -136,6 +158,32 @@ export default function DashboardPage() {
                     )}
                 </div>
             </section>
+
+            <section>
+                <h2 className="text-2xl font-headline font-bold mb-4">Activity Categories</h2>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                    {loading ? (
+                        Array.from({ length: 6 }).map((_, index) => <Skeleton key={index} className="h-28 w-full" />)
+                    ) : (
+                        eventCategories.map(category => (
+                            <Link key={category.name} href={`/activities?category=${encodeURIComponent(category.name)}`}>
+                                <Card className="h-full hover:border-primary transition-colors">
+                                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                        <CardTitle className="text-sm font-medium">{category.name}</CardTitle>
+                                        <category.icon className="h-4 w-4 text-muted-foreground" />
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="text-2xl font-bold">
+                                            +{activityCounts[category.name] || 0}
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </Link>
+                        ))
+                    )}
+                </div>
+            </section>
+
             <Card>
                 <CardHeader>
                 <CardTitle className="font-headline text-2xl">My Submitted Activities</CardTitle>
