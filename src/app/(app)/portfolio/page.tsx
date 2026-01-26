@@ -14,7 +14,6 @@ import { UserProfile, ActivityEvent, Gpa } from "@/lib/types"
 import { onValue, ref, set } from "firebase/database"
 import { Loader2, Sparkles, Download } from "lucide-react"
 import { useLanguage } from "@/contexts/LanguageContext"
-import { generatePortfolio } from "@/ai/flows/portfolio-generator-flow"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -25,6 +24,90 @@ const formSchema = z.object({
   competitions: z.string().min(10, { message: "Please describe your competition participation." }),
   internships: z.string().min(10, { message: "Please describe your internship experience." }),
 })
+
+const generateSimplePortfolioHtml = (data: {
+  profile: UserProfile;
+  activities: ActivityEvent[];
+  gpaRecords: Gpa[];
+  skills: string;
+  competitions: string;
+  internships: string;
+}) => {
+  const { profile, activities, gpaRecords, skills, competitions, internships } = data;
+
+  const skillsList = skills.split(',').map(s => s.trim()).filter(Boolean);
+  const overallGpa = gpaRecords.length > 0
+    ? (gpaRecords.reduce((acc, r) => acc + r.gpa, 0) / gpaRecords.length).toFixed(2)
+    : 'N/A';
+
+  return `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Portfolio - ${profile.fullName}</title>
+      <script src="https://cdn.tailwindcss.com"></script>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+      </style>
+    </head>
+    <body class="bg-gray-100 text-gray-800">
+      <div class="container mx-auto p-8 max-w-4xl bg-white rounded-lg shadow-lg my-8">
+        
+        <header class="text-center border-b pb-6 mb-8">
+          <h1 class="text-5xl font-bold text-gray-900">${profile.fullName}</h1>
+          <p class="text-lg text-gray-600 mt-2">${profile.email} | ${profile.phone}</p>
+        </header>
+
+        <section class="mb-8">
+          <h2 class="text-3xl font-bold border-b-2 border-blue-500 pb-2 mb-4 text-blue-700">About Me</h2>
+          <p class="text-gray-700 leading-relaxed">
+            I am a passionate and dedicated student with interests in ${profile.interests.join(', ')}. I am always looking for new challenges and opportunities to grow my skills and knowledge.
+          </p>
+        </section>
+
+        <section class="mb-8">
+          <h2 class="text-3xl font-bold border-b-2 border-blue-500 pb-2 mb-4 text-blue-700">Skills</h2>
+          <div class="flex flex-wrap gap-2">
+            ${skillsList.map(skill => `<span class="bg-blue-100 text-blue-800 text-sm font-medium px-3 py-1 rounded-full">${skill}</span>`).join('')}
+          </div>
+        </section>
+
+        <section class="mb-8">
+          <h2 class="text-3xl font-bold border-b-2 border-blue-500 pb-2 mb-4 text-blue-700">Academic Achievements</h2>
+          <p class="text-lg mb-4"><strong>Overall GPA:</strong> ${overallGpa}</p>
+          <h3 class="text-xl font-semibold mb-2">Key Activities & Projects</h3>
+          <div class="space-y-4">
+            ${activities.filter(a => a.status === 'Verified').slice(0, 3).map(activity => `
+              <div class="p-4 border rounded-md bg-gray-50">
+                <h4 class="font-bold">${activity.title} <span class="text-sm font-normal text-gray-500">- ${activity.type}</span></h4>
+                <p class="text-sm text-gray-600">${activity.description}</p>
+              </div>
+            `).join('') || '<p class="text-gray-600">No verified activities to display.</p>'}
+          </div>
+        </section>
+
+        <section class="mb-8">
+          <h2 class="text-3xl font-bold border-b-2 border-blue-500 pb-2 mb-4 text-blue-700">Competitions</h2>
+          <p class="text-gray-700 whitespace-pre-wrap">${competitions}</p>
+        </section>
+
+        <section>
+          <h2 class="text-3xl font-bold border-b-2 border-blue-500 pb-2 mb-4 text-blue-700">Internships</h2>
+          <p class="text-gray-700 whitespace-pre-wrap">${internships}</p>
+        </section>
+
+        <footer class="text-center text-sm text-gray-500 pt-8 mt-8 border-t">
+          <p>Portfolio generated on ${new Date().toLocaleDateString()} | © ${new Date().getFullYear()} ${profile.fullName}</p>
+        </footer>
+
+      </div>
+    </body>
+    </html>
+  `;
+};
 
 export default function PortfolioPage() {
     const { user } = useAuth()
@@ -91,7 +174,7 @@ export default function PortfolioPage() {
         setIsGenerating(true);
         setPortfolioHtml("");
         try {
-            const result = await generatePortfolio({
+            const htmlContent = generateSimplePortfolioHtml({
                 profile,
                 activities,
                 gpaRecords,
@@ -100,14 +183,14 @@ export default function PortfolioPage() {
                 internships: values.internships,
             });
             
-            setPortfolioHtml(result.portfolioHtml);
+            setPortfolioHtml(htmlContent);
             
             // Save to Realtime Database
             const portfolioRef = ref(db, `portfolios/${user.uid}`);
             await set(portfolioRef, {
                 uid: user.uid,
                 studentName: profile.fullName,
-                portfolioHtml: result.portfolioHtml,
+                portfolioHtml: htmlContent,
                 createdAt: new Date().toISOString(),
             });
 

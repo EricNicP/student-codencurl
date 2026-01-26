@@ -218,8 +218,8 @@
   "chatbot_welcome_title": "Welcome to the Academic Chatbot!",
   "chatbot_welcome_desc": "I'm here to help you with your studies. What's on your mind?",
   "portfolio": "Portfolio",
-  "portfolio_generator": "AI Portfolio Generator",
-  "portfolio_generator_desc": "Fill in your details below and let our AI create a professional portfolio for you.",
+  "portfolio_generator": "Portfolio Generator",
+  "portfolio_generator_desc": "Fill in your details below to create a professional portfolio.",
   "skills": "Skills",
   "skills_placeholder": "e.g., React, Python, UI/UX Design, Public Speaking",
   "skills_desc": "List your technical and soft skills, separated by commas.",
@@ -232,7 +232,7 @@
   "generate_portfolio": "Generate Portfolio",
   "generating_portfolio": "Generating Portfolio...",
   "your_generated_portfolio": "Your Generated Portfolio",
-  "your_generated_portfolio_desc": "Here is a preview of your AI-generated portfolio.",
+  "your_generated_portfolio_desc": "Here is a preview of your generated portfolio.",
   "download_portfolio": "Download",
   "toast_portfolio_data_error_desc": "Could not load your profile data to generate a portfolio. Please try again.",
   "toast_portfolio_gen_success_title": "Portfolio Generated!",
@@ -240,4 +240,5 @@
   "toast_portfolio_gen_failed_title": "Portfolio Generation Failed",
   "toast_portfolio_gen_failed_desc": "Could not generate your portfolio at this time."
 }
+
 
