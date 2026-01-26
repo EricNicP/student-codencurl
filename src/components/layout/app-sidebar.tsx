@@ -37,7 +37,7 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader>
         <div className="flex items-center gap-2 p-2">
-            <div className="p-2 border rounded-lg bg-primary/10 text-primary">
+            <div className="p-2 rounded-lg bg-primary/10 text-primary">
                 <BookUser className="w-6 h-6" />
             </div>
             <h1 className="text-xl font-bold font-headline">{t('achievo')}</h1>
@@ -46,7 +46,7 @@ export function AppSidebar() {
       <SidebarMenu className="p-2">
         {menuItems.map((item, index) => {
           if (item.type === 'divider') {
-            return <SidebarMenuItem key={`divider-${index}`} className="my-2 border-t border-sidebar-border" />;
+            return <SidebarMenuItem key={`divider-${index}`} className="my-2" />;
           }
           return (
           <SidebarMenuItem key={item.href}>
