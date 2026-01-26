@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -44,13 +43,13 @@ export function AppSidebar() {
             <h1 className="text-xl font-bold font-headline">{t('achievo')}</h1>
         </div>
       </SidebarHeader>
-      <SidebarMenu>
+      <SidebarMenu className="p-2">
         {menuItems.map((item, index) => {
           if (item.type === 'divider') {
             return <SidebarMenuItem key={`divider-${index}`} className="my-2 border-t border-sidebar-border" />;
           }
           return (
-          <SidebarMenuItem key={item.href} className="border-b border-sidebar-border last:border-b-0">
+          <SidebarMenuItem key={item.href}>
             <SidebarMenuButton
               asChild
               isActive={pathname.startsWith(item.href!) && (item.href !== '/dashboard' || pathname === '/dashboard')}
