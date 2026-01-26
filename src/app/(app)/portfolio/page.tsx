@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast"
 import { db } from "@/lib/firebase"
 import { UserProfile, ActivityEvent, Gpa } from "@/lib/types"
 import { onValue, ref, set } from "firebase/database"
-import { Loader2, Sparkles, Download } from "lucide-react"
+import { Loader2, Download, FileText } from "lucide-react"
 import { useLanguage } from "@/contexts/LanguageContext"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useForm } from "react-hook-form"
@@ -139,7 +139,7 @@ export default function PortfolioPage() {
 
         const refs = {
             profile: ref(db, `users/${user.uid}`),
-            activities: ref(db, 'participated_events'),
+            activities: query(ref(db, 'participated_events'), orderByChild('uid'), equalTo(user.uid)),
             gpa: ref(db, `users/${user.uid}/gpa`),
         };
 
@@ -229,7 +229,7 @@ export default function PortfolioPage() {
             <Card>
                 <CardHeader>
                     <CardTitle className="text-2xl font-headline flex items-center gap-3">
-                        <Sparkles className="w-8 h-8 text-primary" />
+                        <FileText className="w-8 h-8 text-primary" />
                         {t('portfolio_generator')}
                     </CardTitle>
                     <CardDescription>{t('portfolio_generator_desc')}</CardDescription>
@@ -296,7 +296,7 @@ export default function PortfolioPage() {
                                     </>
                                 ) : (
                                     <>
-                                        <Sparkles className="mr-2 h-5 w-5" />
+                                        <FileText className="mr-2 h-5 w-5" />
                                         {t('generate_portfolio')}
                                     </>
                                 )}
