@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "events": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "participated_events": {
+      ".indexOn": "uid",
+      ".read": "auth != null",
+      "$event_id": {
+        ".write": "!data.exists() && newData.child('uid').val() === auth.uid",
+        ".validate": "newData.hasChildren(['uid', 'title', 'type', 'date', 'description', 'status'])"
+      }
+    },
+    "portfolios": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".read": "auth != null"
+      }
+    }
+  }
+}
