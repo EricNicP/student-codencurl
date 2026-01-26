@@ -21,7 +21,6 @@ const menuItems = [
   { href: '/submit-activity', label: 'submit_activity', icon: FilePlus2 },
   { href: '/exams', label: 'exams', icon: Timer },
   { href: '/portfolio', label: 'portfolio', icon: ClipboardList },
-  { type: 'divider' },
   { href: '/career', label: 'career_advisor', icon: Briefcase },
   { href: '/coach', label: 'ai_academic_coach', icon: BrainCircuit },
   { href: '/resume-score', label: 'resume_impact_score', icon: ShieldCheck },
@@ -37,7 +36,7 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader>
         <div className="flex items-center gap-2 p-2">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary">
+            <div className="p-2 rounded-lg text-primary">
                 <BookUser className="w-6 h-6" />
             </div>
             <h1 className="text-xl font-bold font-headline">{t('achievo')}</h1>
@@ -46,7 +45,7 @@ export function AppSidebar() {
       <SidebarMenu className="p-2">
         {menuItems.map((item, index) => {
           if (item.type === 'divider') {
-            return <SidebarMenuItem key={`divider-${index}`} className="my-2" />;
+            return <SidebarMenuItem key={`divider-${index}`} className="my-1" />;
           }
           return (
           <SidebarMenuItem key={item.href}>
