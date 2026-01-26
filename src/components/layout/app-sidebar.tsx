@@ -24,7 +24,6 @@ const menuItems = [
   { href: '/career', label: 'career_advisor', icon: Briefcase },
   { href: '/coach', label: 'ai_academic_coach', icon: BrainCircuit },
   { href: '/resume-score', label: 'resume_impact_score', icon: ShieldCheck },
-  { type: 'divider' },
   { href: '/profile', label: 'profile', icon: User },
 ];
 
