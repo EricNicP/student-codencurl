@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from "react"
@@ -10,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useAuth } from "@/contexts/AuthContext"
 import { useToast } from "@/hooks/use-toast"
 import { db } from "@/lib/firebase"
-import { UserProfile, ActivityEvent, Gpa } from "@/lib/types"
+import { UserProfile, ActivityEvent, Gpa, GeneratedPortfolio } from "@/lib/types"
 import { onValue, ref, set, query, orderByChild, equalTo } from "firebase/database"
 import { Loader2, Download, FileText } from "lucide-react"
 import { useLanguage } from "@/contexts/LanguageContext"
@@ -122,6 +121,7 @@ export default function PortfolioPage() {
     
     const [portfolioHtml, setPortfolioHtml] = useState<string>("")
     const [isGenerating, setIsGenerating] = useState(false)
+    const [savedPortfolio, setSavedPortfolio] = useState<GeneratedPortfolio | null>(null);
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -142,10 +142,11 @@ export default function PortfolioPage() {
             profile: ref(db, `users/${user.uid}`),
             activities: query(ref(db, 'participated_events'), orderByChild('uid'), equalTo(user.uid)),
             gpa: ref(db, `users/${user.uid}/gpa`),
+            portfolio: ref(db, `portfolios/${user.uid}`),
         };
 
         let loadedCount = 0;
-        const totalToLoad = 3;
+        const totalToLoad = 4;
         const checkAllLoaded = () => {
             loadedCount++;
             if (loadedCount === totalToLoad) {
@@ -157,6 +158,14 @@ export default function PortfolioPage() {
             onValue(refs.profile, (snapshot) => { setProfile(snapshot.val()); checkAllLoaded(); }, checkAllLoaded),
             onValue(refs.activities, (snapshot) => { setActivities(snapshot.val() ? Object.values(snapshot.val()) : []); checkAllLoaded(); }, checkAllLoaded),
             onValue(refs.gpa, (snapshot) => { setGpaRecords(snapshot.val() ? Object.values(snapshot.val()) : []); checkAllLoaded(); }, checkAllLoaded),
+            onValue(refs.portfolio, (snapshot) => { 
+                const portfolioData = snapshot.val();
+                if (portfolioData) {
+                    setSavedPortfolio(portfolioData);
+                    setPortfolioHtml(portfolioData.portfolioHtml);
+                }
+                checkAllLoaded();
+            }, checkAllLoaded),
         ];
 
         return () => unsubs.forEach(unsub => unsub());
@@ -183,25 +192,26 @@ export default function PortfolioPage() {
                 competitions: values.competitions,
                 internships: values.internships,
             });
-            
-            setPortfolioHtml(htmlContent);
-            
-            // Save to Realtime Database
-            const portfolioRef = ref(db, `portfolios/${user.uid}`);
-            await set(portfolioRef, {
+
+            const newPortfolio: GeneratedPortfolio = {
                 uid: user.uid,
                 studentName: profile.fullName,
                 portfolioHtml: htmlContent,
                 createdAt: new Date().toISOString(),
-            });
+            };
+            
+            setPortfolioHtml(htmlContent);
+            setSavedPortfolio(newPortfolio);
+            
+            // Save to Realtime Database
+            const portfolioRef = ref(db, `portfolios/${user.uid}`);
+            await set(portfolioRef, newPortfolio);
 
             toast({
                 title: t('toast_portfolio_gen_success_title'),
                 description: t('toast_portfolio_gen_success_desc'),
             })
 
-        } catch (error) {
-            console.error("Portfolio generation failed:", error);
         } finally {
             setIsGenerating(false);
         }
@@ -222,88 +232,90 @@ export default function PortfolioPage() {
 
     return (
         <div className="container mx-auto space-y-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle className="text-2xl font-headline flex items-center gap-3">
-                        <FileText className="w-8 h-8 text-primary" />
-                        {t('portfolio_generator')}
-                    </CardTitle>
-                    <CardDescription>{t('portfolio_generator_desc')}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    {dataLoading ? <Skeleton className="h-40 w-full" /> : (
-                    <Form {...form}>
-                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                            <div className="p-4 border rounded-md bg-muted/50">
-                                <FormLabel>{t('full_name')}</FormLabel>
-                                <p className="text-lg font-semibold">{profile?.fullName}</p>
-                            </div>
+            {!savedPortfolio && (
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-2xl font-headline flex items-center gap-3">
+                            <FileText className="w-8 h-8 text-primary" />
+                            {t('portfolio_generator')}
+                        </CardTitle>
+                        <CardDescription>{t('portfolio_generator_desc')}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        {dataLoading ? <Skeleton className="h-40 w-full" /> : (
+                        <Form {...form}>
+                            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                                <div className="p-4 border rounded-md bg-muted/50">
+                                    <FormLabel>{t('full_name')}</FormLabel>
+                                    <p className="text-lg font-semibold">{profile?.fullName}</p>
+                                </div>
 
-                            <FormField
-                                control={form.control}
-                                name="skills"
-                                render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>{t('skills')}</FormLabel>
-                                    <FormControl>
-                                    <Textarea placeholder={t('skills_placeholder')} {...field} />
-                                    </FormControl>
-                                    <FormDescription>{t('skills_desc')}</FormDescription>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
+                                <FormField
+                                    control={form.control}
+                                    name="skills"
+                                    render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>{t('skills')}</FormLabel>
+                                        <FormControl>
+                                        <Textarea placeholder={t('skills_placeholder')} {...field} />
+                                        </FormControl>
+                                        <FormDescription>{t('skills_desc')}</FormDescription>
+                                        <FormMessage />
+                                    </FormItem>
+                                    )}
+                                />
 
-                             <FormField
-                                control={form.control}
-                                name="competitions"
-                                render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>{t('competitions_participated')}</FormLabel>
-                                    <FormControl>
-                                    <Textarea placeholder={t('competitions_placeholder')} {...field} />
-                                    </FormControl>
-                                    <FormDescription>{t('competitions_desc')}</FormDescription>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
+                                <FormField
+                                    control={form.control}
+                                    name="competitions"
+                                    render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>{t('competitions_participated')}</FormLabel>
+                                        <FormControl>
+                                        <Textarea placeholder={t('competitions_placeholder')} {...field} />
+                                        </FormControl>
+                                        <FormDescription>{t('competitions_desc')}</FormDescription>
+                                        <FormMessage />
+                                    </FormItem>
+                                    )}
+                                />
 
-                             <FormField
-                                control={form.control}
-                                name="internships"
-                                render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>{t('internships')}</FormLabel>
-                                    <FormControl>
-                                    <Textarea placeholder={t('internships_placeholder')} {...field} />
-                                    </FormControl>
-                                     <FormDescription>{t('internships_desc')}</FormDescription>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
-                            
-                            <Button type="submit" disabled={isGenerating || dataLoading} size="lg">
-                                {isGenerating ? (
-                                    <>
-                                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                                        {t('generating_portfolio')}
-                                    </>
-                                ) : (
-                                    <>
-                                        <FileText className="mr-2 h-5 w-5" />
-                                        {t('generate_portfolio')}
-                                    </>
-                                )}
-                            </Button>
-                        </form>
-                    </Form>
-                    )}
-                </CardContent>
-            </Card>
+                                <FormField
+                                    control={form.control}
+                                    name="internships"
+                                    render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>{t('internships')}</FormLabel>
+                                        <FormControl>
+                                        <Textarea placeholder={t('internships_placeholder')} {...field} />
+                                        </FormControl>
+                                        <FormDescription>{t('internships_desc')}</FormDescription>
+                                        <FormMessage />
+                                    </FormItem>
+                                    )}
+                                />
+                                
+                                <Button type="submit" disabled={isGenerating || dataLoading} size="lg">
+                                    {isGenerating ? (
+                                        <>
+                                            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                                            {t('generating_portfolio')}
+                                        </>
+                                    ) : (
+                                        <>
+                                            <FileText className="mr-2 h-5 w-5" />
+                                            {t('generate_portfolio')}
+                                        </>
+                                    )}
+                                </Button>
+                            </form>
+                        </Form>
+                        )}
+                    </CardContent>
+                </Card>
+            )}
 
-            {isGenerating && (
+            {isGenerating && !savedPortfolio && (
                  <Card>
                     <CardHeader>
                         <Skeleton className="h-8 w-1/3" />
@@ -318,8 +330,8 @@ export default function PortfolioPage() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
                         <div>
-                            <CardTitle>{t('your_generated_portfolio')}</CardTitle>
-                            <CardDescription>{t('your_generated_portfolio_desc')}</CardDescription>
+                            <CardTitle>{savedPortfolio ? t('your_portfolio') : t('your_generated_portfolio')}</CardTitle>
+                            <CardDescription>{savedPortfolio ? t('your_portfolio_desc') : t('your_generated_portfolio_desc')}</CardDescription>
                         </div>
                         <Button onClick={handleDownload} variant="outline">
                             <Download className="mr-2 h-4 w-4" />

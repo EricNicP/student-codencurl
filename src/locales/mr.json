@@ -233,12 +233,15 @@
   "generating_portfolio": "पोर्टफोलिओ तयार होत आहे...",
   "your_generated_portfolio": "तुमचा व्युत्पन्न केलेला पोर्टफोलिओ",
   "your_generated_portfolio_desc": "येथे तुमच्या व्युत्पन्न केलेल्या पोर्टफोलिओचे पूर्वावलोकन आहे.",
-  "download_portfolio": "डाउनलोड करा",
+  "download_portfolio": "पोर्टफोलिओ डाउनलोड करा",
   "toast_portfolio_data_error_desc": "पोर्टफोलिओ तयार करण्यासाठी तुमचा प्रोफाइल डेटा लोड करता आला नाही. कृपया पुन्हा प्रयत्न करा.",
   "toast_portfolio_gen_success_title": "पोर्टफोलिओ तयार झाला!",
   "toast_portfolio_gen_success_desc": "तुमचा नवीन पोर्टफोलिओ तयार आणि जतन केला आहे.",
   "toast_portfolio_gen_failed_title": "पोर्टफोलिओ तयार करण्यात अयशस्वी",
-  "toast_portfolio_gen_failed_desc": "यावेळी तुमचा पोर्टफोलिओ तयार करता आला नाही."
+  "toast_portfolio_gen_failed_desc": "यावेळी तुमचा पोर्टफोलिओ तयार करता आला नाही.",
+  "your_portfolio": "तुमचा पोर्टफोलिओ",
+  "your_portfolio_desc": "हा तुमचा सेव्ह केलेला पोर्टफोलिओ आहे. तुम्ही तो HTML फाइल म्हणून डाउनलोड करू शकता."
 }
+
 
 

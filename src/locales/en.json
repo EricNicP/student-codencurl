@@ -233,12 +233,15 @@
   "generating_portfolio": "Generating Portfolio...",
   "your_generated_portfolio": "Your Generated Portfolio",
   "your_generated_portfolio_desc": "Here is a preview of your generated portfolio.",
-  "download_portfolio": "Download",
+  "download_portfolio": "Download Portfolio",
   "toast_portfolio_data_error_desc": "Could not load your profile data to generate a portfolio. Please try again.",
   "toast_portfolio_gen_success_title": "Portfolio Generated!",
   "toast_portfolio_gen_success_desc": "Your new portfolio has been created and saved.",
   "toast_portfolio_gen_failed_title": "Portfolio Generation Failed",
-  "toast_portfolio_gen_failed_desc": "Could not generate your portfolio at this time."
+  "toast_portfolio_gen_failed_desc": "Could not generate your portfolio at this time.",
+  "your_portfolio": "Your Portfolio",
+  "your_portfolio_desc": "This is your saved portfolio. You can download it as an HTML file."
 }
+
 
 
