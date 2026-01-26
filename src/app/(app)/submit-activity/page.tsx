@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -112,38 +111,45 @@ export default function SubmitActivityPage() {
     }
 
     try {
-        let certificateUrl = "";
-        const newActivityKey = push(databaseRef(db, "participated_events")).key;
+      const newActivityKey = push(databaseRef(db, "participated_events")).key;
+      if (!newActivityKey) {
+        throw new Error("Failed to generate a new key for the activity.");
+      }
 
-        if (file && newActivityKey) {
-            setIsUploading(true);
-            const filePath = `certificates/${user.uid}/${newActivityKey}/${file.name}`;
-            const fileStorageRef = storageRef(storage, filePath);
-            const uploadTask = uploadBytesResumable(fileStorageRef, file);
+      let certificateUrl = "";
+      
+      if (file) {
+        setIsUploading(true);
+        setUploadProgress(0);
+        
+        const filePath = `certificates/${user.uid}/${newActivityKey}/${file.name}`;
+        const fileStorageRef = storageRef(storage, filePath);
+        const uploadTask = uploadBytesResumable(fileStorageRef, file);
 
-            await new Promise<void>((resolve, reject) => {
-                uploadTask.on(
-                    "state_changed",
-                    (snapshot) => {
-                        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                        setUploadProgress(progress);
-                    },
-                    (error) => {
-                        console.error("Upload failed:", error);
-                        reject(error);
-                    },
-                    async () => {
-                        try {
-                            certificateUrl = await getDownloadURL(uploadTask.snapshot.ref);
-                            resolve();
-                        } catch (error) {
-                            reject(error);
-                        }
-                    }
-                );
-            });
-            setIsUploading(false);
-        }
+        certificateUrl = await new Promise<string>((resolve, reject) => {
+          uploadTask.on(
+            "state_changed",
+            (snapshot) => {
+              const progress = snapshot.totalBytes > 0 
+                ? (snapshot.bytesTransferred / snapshot.totalBytes) * 100
+                : 0;
+              setUploadProgress(progress);
+            },
+            (error) => {
+              console.error("Upload failed:", error);
+              reject(error);
+            },
+            async () => {
+              try {
+                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                resolve(downloadURL);
+              } catch (error) {
+                reject(error);
+              }
+            }
+          );
+        });
+      }
       
       const dataToPush: any = {
         uid: user.uid,
@@ -172,12 +178,13 @@ export default function SubmitActivityPage() {
       })
       router.push("/activities")
     } catch (error: any) {
-      setIsUploading(false);
       toast({
         variant: "destructive",
         title: t('toast_submission_failed_title'),
         description: error.message || t('toast_error_desc'),
       })
+    } finally {
+        setIsUploading(false);
     }
   }
 
@@ -330,7 +337,7 @@ export default function SubmitActivityPage() {
               <FormItem>
                 <FormLabel>{t('certificate_proof')}</FormLabel>
                 <FormControl>
-                    <Input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={handleFileChange} disabled={isUploading} />
+                    <Input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={handleFileChange} disabled={isUploading || form.formState.isSubmitting} />
                 </FormControl>
                 <FormDescription>{t('certificate_proof_desc')}</FormDescription>
                 {isUploading && (
@@ -343,7 +350,7 @@ export default function SubmitActivityPage() {
               </FormItem>
 
               <div className="flex justify-end">
-                <Button type="submit" disabled={form.formState.isSubmitting || isUploading}>
+                <Button type="submit" disabled={isUploading || form.formState.isSubmitting}>
                   {isUploading ? "Uploading..." : form.formState.isSubmitting ? t('submitting') : t('submit_for_verification')}
                 </Button>
               </div>
@@ -354,5 +361,3 @@ export default function SubmitActivityPage() {
     </div>
   )
 }
-
-    
