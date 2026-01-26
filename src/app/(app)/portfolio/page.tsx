@@ -1,9 +1,10 @@
+
 "use client"
 
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useAuth } from "@/contexts/AuthContext"
@@ -17,6 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
+import { FormDescription } from "@/components/ui/form"
 
 const formSchema = z.object({
   skills: z.string().min(5, { message: "Please list at least one skill." }),
@@ -200,11 +202,6 @@ export default function PortfolioPage() {
 
         } catch (error) {
             console.error("Portfolio generation failed:", error);
-            toast({
-                variant: "destructive",
-                title: t('toast_portfolio_gen_failed_title'),
-                description: t('toast_portfolio_gen_failed_desc'),
-            });
         } finally {
             setIsGenerating(false);
         }
