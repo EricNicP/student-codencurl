@@ -1,4 +1,5 @@
 
+
 export interface UserProfile {
   uid: string;
   fullName: string;
@@ -89,4 +90,16 @@ export interface ResumeImpactScore {
   strengths: string[];
   gaps: string[];
   recommendations: string[];
+}
+
+export interface ChatMessage {
+    role: 'user' | 'model';
+    content: string;
+}
+
+export interface GeneratedPortfolio {
+  uid: string;
+  studentName: string;
+  portfolioHtml: string;
+  createdAt: string;
 }
