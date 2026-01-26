@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -10,14 +11,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { useAuth } from "@/contexts/AuthContext"
 import { useToast } from "@/hooks/use-toast"
-import { db } from "@/lib/firebase"
+import { db, storage } from "@/lib/firebase"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { format } from "date-fns"
-import { push, ref as databaseRef } from "firebase/database"
+import { push, ref as databaseRef, set } from "firebase/database"
+import { getDownloadURL, ref as storageRef, uploadBytesResumable } from "firebase/storage"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
 import { useLanguage } from "@/contexts/LanguageContext"
+import { useState } from "react"
+import { Progress } from "@/components/ui/progress"
 
 const formSchema = z.object({
   title: z.string().min(3, { message: "Title must be at least 3 characters." }),
@@ -65,6 +69,10 @@ export default function SubmitActivityPage() {
   const { toast } = useToast()
   const { t } = useLanguage();
 
+  const [file, setFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -77,6 +85,22 @@ export default function SubmitActivityPage() {
 
   const locationType = form.watch("locationType");
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const selectedFile = e.target.files[0];
+      if (selectedFile.size > 15 * 1024 * 1024) { // 15MB limit
+        toast({
+          variant: "destructive",
+          title: "File too large",
+          description: "Please upload a file smaller than 15MB.",
+        });
+        e.target.value = ''; // Reset file input
+        return;
+      }
+      setFile(selectedFile);
+    }
+  };
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) {
       toast({
@@ -88,7 +112,38 @@ export default function SubmitActivityPage() {
     }
 
     try {
-      const activitiesRef = databaseRef(db, "participated_events");
+        let certificateUrl = "";
+        const newActivityKey = push(databaseRef(db, "participated_events")).key;
+
+        if (file && newActivityKey) {
+            setIsUploading(true);
+            const filePath = `certificates/${user.uid}/${newActivityKey}/${file.name}`;
+            const fileStorageRef = storageRef(storage, filePath);
+            const uploadTask = uploadBytesResumable(fileStorageRef, file);
+
+            await new Promise<void>((resolve, reject) => {
+                uploadTask.on(
+                    "state_changed",
+                    (snapshot) => {
+                        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                        setUploadProgress(progress);
+                    },
+                    (error) => {
+                        console.error("Upload failed:", error);
+                        reject(error);
+                    },
+                    async () => {
+                        try {
+                            certificateUrl = await getDownloadURL(uploadTask.snapshot.ref);
+                            resolve();
+                        } catch (error) {
+                            reject(error);
+                        }
+                    }
+                );
+            });
+            setIsUploading(false);
+        }
       
       const dataToPush: any = {
         uid: user.uid,
@@ -105,14 +160,19 @@ export default function SubmitActivityPage() {
         dataToPush.place = values.place;
       }
 
-      await push(activitiesRef, dataToPush);
+      if (certificateUrl) {
+          dataToPush.certificateUrl = certificateUrl;
+      }
+
+      await set(databaseRef(db, `participated_events/${newActivityKey}`), dataToPush);
 
       toast({
         title: t('toast_activity_submitted_title'),
         description: t('toast_activity_submitted_desc'),
       })
-      router.push("/dashboard")
+      router.push("/activities")
     } catch (error: any) {
+      setIsUploading(false);
       toast({
         variant: "destructive",
         title: t('toast_submission_failed_title'),
@@ -267,9 +327,24 @@ export default function SubmitActivityPage() {
                 </div>
               )}
 
+              <FormItem>
+                <FormLabel>{t('certificate_proof')}</FormLabel>
+                <FormControl>
+                    <Input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={handleFileChange} disabled={isUploading} />
+                </FormControl>
+                <FormDescription>{t('certificate_proof_desc')}</FormDescription>
+                {isUploading && (
+                    <div className="space-y-1">
+                        <p className="text-sm text-muted-foreground">Uploading: {Math.round(uploadProgress)}%</p>
+                        <Progress value={uploadProgress} className="w-full" />
+                    </div>
+                )}
+                <FormMessage />
+              </FormItem>
+
               <div className="flex justify-end">
-                <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting ? t('submitting') : t('submit_for_verification')}
+                <Button type="submit" disabled={form.formState.isSubmitting || isUploading}>
+                  {isUploading ? "Uploading..." : form.formState.isSubmitting ? t('submitting') : t('submit_for_verification')}
                 </Button>
               </div>
             </form>
@@ -279,3 +354,5 @@ export default function SubmitActivityPage() {
     </div>
   )
 }
+
+    

@@ -1,3 +1,4 @@
+
 {
   "rules": {
     "users": {
@@ -15,7 +16,7 @@
       ".read": "auth != null",
       "$event_id": {
         ".write": "!data.exists() && newData.child('uid').val() === auth.uid",
-        ".validate": "newData.hasChildren(['uid', 'title', 'type', 'date', 'description', 'status'])"
+        ".validate": "newData.hasChildren(['uid', 'title', 'type', 'date', 'description', 'status', 'locationType'])"
       }
     },
     "portfolios": {
@@ -26,3 +27,5 @@
     }
   }
 }
+
+    
