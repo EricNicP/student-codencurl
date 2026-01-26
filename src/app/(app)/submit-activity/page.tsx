@@ -10,11 +10,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { useAuth } from "@/contexts/AuthContext"
 import { useToast } from "@/hooks/use-toast"
-import { db, storage } from "@/lib/firebase"
+import { db } from "@/lib/firebase"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { format } from "date-fns"
 import { push, ref as databaseRef, set } from "firebase/database"
-import { getDownloadURL, ref as storageRef, uploadBytesResumable } from "firebase/storage"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
@@ -69,8 +68,6 @@ export default function SubmitActivityPage() {
   const { t } = useLanguage();
 
   const [file, setFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -110,38 +107,19 @@ export default function SubmitActivityPage() {
       return
     }
 
-    setIsUploading(true);
-
     try {
       const newActivityKey = push(databaseRef(db, 'participated_events')).key;
       if (!newActivityKey) {
         throw new Error("Failed to generate a new key for the activity.");
       }
 
-      let certificateUrl = "";
-      
+      let certificateDataUrl: string | null = null;
       if (file) {
-        setUploadProgress(0);
-        const filePath = `certificates/${user.uid}/${newActivityKey}/${file.name}`;
-        const fileStorageRef = storageRef(storage, filePath);
-        const uploadTask = uploadBytesResumable(fileStorageRef, file);
-
-        certificateUrl = await new Promise<string>((resolve, reject) => {
-          uploadTask.on(
-            "state_changed",
-            (snapshot) => {
-              const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-              setUploadProgress(progress);
-            },
-            (error) => {
-              console.error("Upload failed:", error);
-              reject(error);
-            },
-            async () => {
-              const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-              resolve(downloadURL);
-            }
-          );
+        certificateDataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(file);
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = error => reject(error);
         });
       }
       
@@ -162,8 +140,8 @@ export default function SubmitActivityPage() {
         dataToPush.place = values.place;
       }
 
-      if (certificateUrl) {
-          dataToPush.certificateUrl = certificateUrl;
+      if (certificateDataUrl) {
+          dataToPush.certificateDataUrl = certificateDataUrl;
       }
 
       await set(activityRef, dataToPush);
@@ -179,8 +157,6 @@ export default function SubmitActivityPage() {
         title: t('toast_submission_failed_title'),
         description: error.message || t('toast_error_desc'),
       })
-    } finally {
-        setIsUploading(false);
     }
   }
 
@@ -333,21 +309,15 @@ export default function SubmitActivityPage() {
               <FormItem>
                 <FormLabel>{t('certificate_proof')}</FormLabel>
                 <FormControl>
-                    <Input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={handleFileChange} disabled={isUploading || form.formState.isSubmitting} />
+                    <Input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={handleFileChange} disabled={form.formState.isSubmitting} />
                 </FormControl>
                 <FormDescription>{t('certificate_proof_desc')}</FormDescription>
-                {isUploading && (
-                    <div className="space-y-1">
-                        <p className="text-sm text-muted-foreground">Uploading: {Math.round(uploadProgress)}%</p>
-                        <Progress value={uploadProgress} className="w-full" />
-                    </div>
-                )}
                 <FormMessage />
               </FormItem>
 
               <div className="flex justify-end">
-                <Button type="submit" disabled={isUploading || form.formState.isSubmitting}>
-                  {isUploading ? "Uploading..." : form.formState.isSubmitting ? t('submitting') : t('submit_for_verification')}
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? t('submitting') : t('submit_for_verification')}
                 </Button>
               </div>
             </form>

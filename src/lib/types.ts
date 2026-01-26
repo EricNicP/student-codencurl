@@ -21,7 +21,7 @@ export interface ActivityEvent {
   locationType?: 'college' | 'outside';
   institutionName?: string;
   place?: string;
-  certificateUrl?: string;
+  certificateDataUrl?: string;
 }
 
 export interface Gpa {

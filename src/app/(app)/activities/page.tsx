@@ -125,11 +125,11 @@ function ActivitiesContent() {
                                 )}
                             </div>
                             
-                            {activity.certificateUrl && (
+                            {activity.certificateDataUrl && (
                                 <div className="border-t pt-4">
                                     <h4 className="font-semibold mb-2">{t('certificate')}</h4>
                                     <Button asChild variant="outline">
-                                        <a href={activity.certificateUrl} target="_blank" rel="noopener noreferrer">
+                                        <a href={activity.certificateDataUrl} target="_blank" rel="noopener noreferrer" download={`Certificate-${activity.title.replace(/ /g, '_')}`}>
                                             <Paperclip className="mr-2 h-4 w-4" />
                                             {t('view_certificate')}
                                         </a>
