@@ -110,8 +110,10 @@ export default function SubmitActivityPage() {
       return
     }
 
+    setIsUploading(true);
+
     try {
-      const newActivityKey = push(databaseRef(db, "participated_events")).key;
+      const newActivityKey = push(databaseRef(db, 'participated_events')).key;
       if (!newActivityKey) {
         throw new Error("Failed to generate a new key for the activity.");
       }
@@ -119,9 +121,7 @@ export default function SubmitActivityPage() {
       let certificateUrl = "";
       
       if (file) {
-        setIsUploading(true);
         setUploadProgress(0);
-        
         const filePath = `certificates/${user.uid}/${newActivityKey}/${file.name}`;
         const fileStorageRef = storageRef(storage, filePath);
         const uploadTask = uploadBytesResumable(fileStorageRef, file);
@@ -130,9 +130,7 @@ export default function SubmitActivityPage() {
           uploadTask.on(
             "state_changed",
             (snapshot) => {
-              const progress = snapshot.totalBytes > 0 
-                ? (snapshot.bytesTransferred / snapshot.totalBytes) * 100
-                : 0;
+              const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
               setUploadProgress(progress);
             },
             (error) => {
@@ -140,16 +138,14 @@ export default function SubmitActivityPage() {
               reject(error);
             },
             async () => {
-              try {
-                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-                resolve(downloadURL);
-              } catch (error) {
-                reject(error);
-              }
+              const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+              resolve(downloadURL);
             }
           );
         });
       }
+      
+      const activityRef = databaseRef(db, `participated_events/${newActivityKey}`);
       
       const dataToPush: any = {
         uid: user.uid,
@@ -170,7 +166,7 @@ export default function SubmitActivityPage() {
           dataToPush.certificateUrl = certificateUrl;
       }
 
-      await set(databaseRef(db, `participated_events/${newActivityKey}`), dataToPush);
+      await set(activityRef, dataToPush);
 
       toast({
         title: t('toast_activity_submitted_title'),
