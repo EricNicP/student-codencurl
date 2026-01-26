@@ -8,7 +8,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
-import { BookUser, FilePlus2, LayoutDashboard, User, GraduationCap, ClipboardCheck, ListChecks, CalendarDays, Briefcase, BrainCircuit, Timer, ShieldCheck, Bot, ClipboardList } from 'lucide-react';
+import { BookUser, FilePlus2, LayoutDashboard, User, GraduationCap, ClipboardCheck, ListChecks, CalendarDays, Briefcase, BrainCircuit, Timer, ShieldCheck, ClipboardList } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -23,7 +23,6 @@ const menuItems = [
   { href: '/exams', label: 'exams', icon: Timer },
   { href: '/portfolio', label: 'portfolio', icon: ClipboardList },
   { type: 'divider' },
-  { href: '/chatbot', label: 'chatbot', icon: Bot },
   { href: '/career', label: 'career_advisor', icon: Briefcase },
   { href: '/coach', label: 'ai_academic_coach', icon: BrainCircuit },
   { href: '/resume-score', label: 'resume_impact_score', icon: ShieldCheck },
