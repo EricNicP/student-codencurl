@@ -43,7 +43,7 @@ export default function UpcomingEventsPage() {
 
     return (
         <div className="container mx-auto">
-            <Card>
+            <Card className="border-4 border-black">
                 <CardHeader>
                     <CardTitle className="text-2xl font-headline">{t('upcoming_events')}</CardTitle>
                     <CardDescription>{t('upcoming_events_desc_page')}</CardDescription>
@@ -75,7 +75,7 @@ export default function UpcomingEventsPage() {
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                     {eventList.map(event => (
                                         <Link key={event.id} href={`/events/${event.id}`}>
-                                            <Card className="h-full group overflow-hidden hover:border-primary transition-colors">
+                                            <Card className="h-full group overflow-hidden hover:border-primary transition-colors border-4 border-black">
                                                 <div className="relative w-full h-40">
                                                     <Image src={event.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='} alt={event.title} layout="fill" objectFit="cover" className="group-hover:scale-105 transition-transform"/>
                                                 </div>
