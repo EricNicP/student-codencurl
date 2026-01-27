@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Badge } from "@/components/ui/badge";
@@ -117,7 +116,7 @@ export default function EventDetailPage() {
         <div className="container mx-auto">
             <Card className="overflow-hidden">
                 <div className="relative w-full h-64 bg-muted">
-                    <Image src={event.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='} alt={event.title} layout="fill" objectFit="cover" {...(event.imageHint && { 'data-ai-hint': event.imageHint })} />
+                    <Image src={event.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='} alt={event.title} fill className="object-cover" {...(event.imageHint && { 'data-ai-hint': event.imageHint })} />
                 </div>
                 <CardHeader>
                     <CardTitle className="text-3xl font-headline">{event.title}</CardTitle>
