@@ -30,13 +30,11 @@ import { db } from "@/lib/firebase"
 import { UserProfile, ActivityEvent, Gpa, Attendance } from "@/lib/types"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { onValue, ref, update, query, orderByChild, equalTo } from "firebase/database"
-import { AtSign, Edit, Phone, Sparkles, Copy, Loader2, GraduationCap, GitBranch } from "lucide-react"
+import { AtSign, Edit, Phone, Sparkles, GraduationCap, GitBranch } from "lucide-react"
 import React, { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
 import { useLanguage } from "@/contexts/LanguageContext"
-import { summarizeAchievements, AchievementSummarizerOutput } from "@/ai/flows/achievement-summarizer-flow"
-import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 const profileFormSchema = z.object({
@@ -63,10 +61,6 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const { toast } = useToast()
-
-  const [summary, setSummary] = useState<string>("")
-  const [isGenerating, setIsGenerating] = useState(false)
-  const [isSummaryDialogOpen, setIsSummaryDialogOpen] = useState(false)
 
   const form = useForm<z.infer<typeof profileFormSchema>>({
     resolver: zodResolver(profileFormSchema),
@@ -196,38 +190,6 @@ export default function ProfilePage() {
     }
   }
 
-  async function handleGenerateSummary() {
-    if (!profile || !user) return;
-    
-    setIsGenerating(true);
-    try {
-        const result = await summarizeAchievements({
-            profile: profile,
-            activities: activities,
-            gpaRecords: gpaRecords,
-            overallAttendance: attendance ?? 0
-        });
-        setSummary(result.summary);
-        setIsSummaryDialogOpen(true);
-    } catch (error) {
-        console.error("Summary generation failed:", error);
-        toast({
-            variant: "destructive",
-            title: t('toast_summary_gen_failed_title'),
-            description: t('toast_summary_gen_failed_desc'),
-        });
-    } finally {
-        setIsGenerating(false);
-    }
-  }
-
-  const handleCopySummary = () => {
-    navigator.clipboard.writeText(summary);
-    toast({
-        title: t('toast_summary_copied_title'),
-    });
-  }
-
   const getInitials = (name?: string | null) => {
     if (!name) return "U"
     return name
@@ -287,23 +249,6 @@ export default function ProfilePage() {
       <Card>
         <CardHeader className="relative items-center space-y-4 text-center">
           <div className="absolute top-4 right-4 flex gap-2">
-            <Button
-                variant="outline"
-                onClick={handleGenerateSummary}
-                disabled={isGenerating}
-              >
-                {isGenerating ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {t('generating')}
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="mr-2 h-4 w-4" />
-                    {t('generate_ai_summary')}
-                  </>
-                )}
-              </Button>
             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
               <DialogTrigger asChild>
                 <Button
@@ -313,7 +258,7 @@ export default function ProfilePage() {
                   <Edit className="h-4 w-4" />
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
+              <DialogContent className="sm:max-w-[425px]" suppressHydrationWarning>
                 <DialogHeader>
                   <DialogTitle>{t('edit_profile')}</DialogTitle>
                   <DialogDescription>
@@ -474,33 +419,6 @@ export default function ProfilePage() {
           </div>
         </CardContent>
       </Card>
-
-      <Dialog open={isSummaryDialogOpen} onOpenChange={setIsSummaryDialogOpen}>
-          <DialogContent className="sm:max-w-lg">
-              <DialogHeader>
-                  <DialogTitle className="flex items-center gap-2">
-                      <Sparkles className="text-primary" />
-                      {t('ai_generated_summary')}
-                  </DialogTitle>
-                  <DialogDescription>
-                     {t('ai_generated_summary_desc')}
-                  </DialogDescription>
-              </DialogHeader>
-              <div className="py-4 space-y-4">
-                  <Textarea
-                      readOnly
-                      value={summary}
-                      className="w-full h-48 resize-none bg-secondary/50"
-                  />
-              </div>
-              <DialogFooter>
-                  <Button onClick={handleCopySummary}>
-                      <Copy className="mr-2 h-4 w-4" />
-                      {t('copy_summary')}
-                  </Button>
-              </DialogFooter>
-          </DialogContent>
-      </Dialog>
     </div>
   )
 }
