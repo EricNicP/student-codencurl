@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast"
 import { db } from "@/lib/firebase"
 import { UserProfile, ActivityEvent, Gpa, CareerSuggestion, ChatMessage } from "@/lib/types"
 import { onValue, ref, query, orderByChild, equalTo } from "firebase/database"
-import { Loader2, Sparkles, Compass, Lightbulb, CheckCircle, Mic, Send, Bot } from "lucide-react"
+import { Loader2, Sparkles, Compass, Lightbulb, CheckCircle, Mic, Send, Bot, Volume2 } from "lucide-react"
 import { useLanguage } from "@/contexts/LanguageContext"
 import { careerRecommender } from "@/ai/flows/career-recommender-flow"
 import { careerChatbot } from "@/ai/flows/career-chatbot-flow"
@@ -62,6 +62,8 @@ export default function CareerPage() {
     const [isListening, setIsListening] = useState(false);
     const recognitionRef = useRef<any>(null);
     const scrollAreaRef = useRef<HTMLDivElement>(null);
+    const [currentlyPlaying, setCurrentlyPlaying] = useState<string | null>(null);
+    const audioRef = useRef<HTMLAudioElement | null>(null);
 
     useEffect(() => {
         setMessages([{ role: 'model', content: "I'm Career Bot! Ask me anything about career paths, skills, or job searching." }])
@@ -178,7 +180,12 @@ export default function CareerPage() {
                 activities,
                 gpaRecords,
             });
-            setMessages(prev => [...prev, { role: 'model', content: result.content }]);
+            const botMessage: ChatMessage = { role: 'model', content: result.content, audio: result.audio };
+            setMessages(prev => [...prev, botMessage]);
+
+            if (result.audio) {
+                setCurrentlyPlaying(result.audio);
+            }
         } catch (error) {
             console.error("Chatbot failed:", error);
             setMessages(prev => [...prev, { role: 'model', content: "Sorry, I'm having trouble connecting right now. Please try again later." }]);
@@ -198,6 +205,7 @@ export default function CareerPage() {
 
     return (
         <div className="container mx-auto space-y-6">
+            <audio ref={audioRef} src={currentlyPlaying ?? undefined} autoPlay onEnded={() => setCurrentlyPlaying(null)} />
             <Card className="border-2 border-blue-500 bg-blue-100 dark:bg-blue-900/50">
                 <CardHeader>
                     <CardTitle className="text-2xl font-headline flex items-center gap-3">
@@ -268,7 +276,7 @@ export default function CareerPage() {
                     )}
                 </TabsContent>
                 <TabsContent value="chatbot" className="mt-6">
-                     <Card>
+                     <Card className="border-2 border-blue-500 bg-blue-100 dark:bg-blue-900/50">
                         <CardHeader>
                            <CardTitle>{t('chatbot')}</CardTitle>
                            <CardDescription>{t('chatbot_description')}</CardDescription>
@@ -287,6 +295,11 @@ export default function CareerPage() {
                                                 <div className={cn("max-w-[75%] rounded-lg px-4 py-2", message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
                                                     <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                                                 </div>
+                                                {message.role === 'model' && message.audio && (
+                                                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setCurrentlyPlaying(message.audio!)} disabled={!!currentlyPlaying}>
+                                                        <Volume2 className="w-4 h-4" />
+                                                    </Button>
+                                                )}
                                             </div>
                                         ))}
                                         {isBotTyping && (

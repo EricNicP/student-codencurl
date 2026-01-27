@@ -101,6 +101,7 @@ export interface ChatMessage {
     role: 'user' | 'model';
     content: string;
     videoSuggestions?: string[];
+    audio?: string;
 }
 
 export interface GeneratedPortfolio {

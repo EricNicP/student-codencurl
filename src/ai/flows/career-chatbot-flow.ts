@@ -10,6 +10,7 @@
 
 import { ai } from "@/ai/genkit";
 import { z } from "genkit";
+import wav from "wav";
 
 const CareerChatbotInputSchema = z.object({
   history: z.array(z.any()).describe("The conversation history."),
@@ -25,6 +26,7 @@ export type CareerChatbotInput = z.infer<
 
 const CareerChatbotOutputSchema = z.object({
   content: z.string().describe("The chatbot's response."),
+  audio: z.string().optional().describe("The base64 encoded WAV audio of the response as a data URI."),
 });
 export type CareerChatbotOutput = z.infer<
   typeof CareerChatbotOutputSchema
@@ -36,10 +38,14 @@ export async function careerChatbot(
   return careerChatbotFlow(input);
 }
 
+const TextContentSchema = z.object({
+    content: z.string().describe("The chatbot's response."),
+});
+
 const prompt = ai.definePrompt({
   name: "careerChatbotPrompt",
   input: { schema: CareerChatbotInputSchema },
-  output: { schema: CareerChatbotOutputSchema },
+  output: { schema: TextContentSchema },
   prompt: `You are a friendly, encouraging, and expert AI career advisor for a college student.
       Your name is 'Career Bot'.
       Your goal is to provide helpful guidance on career planning, skill development, and job searching.
@@ -74,6 +80,30 @@ const prompt = ai.definePrompt({
       `,
 });
 
+async function toWav(
+  pcmData: Buffer,
+  channels = 1,
+  rate = 24000,
+  sampleWidth = 2
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const writer = new wav.Writer({
+      channels,
+      sampleRate: rate,
+      bitDepth: sampleWidth * 8,
+    });
+
+    const bufs: Buffer[] = [];
+    writer.on('error', reject);
+    writer.on('data', (d) => bufs.push(d));
+    writer.on('end', () => resolve(Buffer.concat(bufs).toString('base64')));
+
+    writer.write(pcmData);
+    writer.end();
+  });
+}
+
+
 const careerChatbotFlow = ai.defineFlow(
   {
     name: "careerChatbotFlow",
@@ -85,6 +115,39 @@ const careerChatbotFlow = ai.defineFlow(
     if (!output) {
       throw new Error("AI chatbot failed to generate a response.");
     }
-    return output;
+    const { content } = output;
+
+    try {
+        const { media: audioMedia } = await ai.generate({
+            model: 'googleai/gemini-2.5-flash-preview-tts',
+            config: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+                voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: 'Algenib' },
+                },
+            },
+            },
+            prompt: content,
+        });
+
+        if (audioMedia?.url) {
+            const audioBuffer = Buffer.from(
+            audioMedia.url.substring(audioMedia.url.indexOf(',') + 1),
+            'base64'
+            );
+            
+            const wavBase64 = await toWav(audioBuffer);
+            
+            return {
+                content,
+                audio: 'data:audio/wav;base64,' + wavBase64
+            };
+        }
+    } catch (e) {
+        console.error("TTS generation failed, returning text only.", e);
+    }
+    
+    return { content };
   }
 );
