@@ -158,7 +158,7 @@ export default function ResumeScorePage() {
 
     return (
         <div className="container mx-auto space-y-6">
-            <Card>
+            <Card className="border-2 border-blue-500 bg-blue-100 dark:bg-blue-900/50">
                 <CardHeader>
                     <CardTitle className="text-2xl font-headline flex items-center gap-3">
                         <ShieldCheck className="w-8 h-8 text-primary" />
@@ -217,7 +217,7 @@ export default function ResumeScorePage() {
                         </CardContent>
                     </Card>
                     <div className="lg:col-span-2 space-y-6">
-                        <Card>
+                        <Card className="bg-green-100/50 dark:bg-green-900/20 border-green-500 border-2">
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2">
                                     <ThumbsUp className="w-5 h-5 text-success" />
@@ -230,7 +230,7 @@ export default function ResumeScorePage() {
                                 </ul>
                             </CardContent>
                         </Card>
-                        <Card>
+                        <Card className="bg-red-100/50 dark:bg-red-900/20 border-red-500 border-2">
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2">
                                     <AlertTriangle className="w-5 h-5 text-destructive" />
@@ -243,7 +243,7 @@ export default function ResumeScorePage() {
                                 </ul>
                             </CardContent>
                         </Card>
-                        <Card>
+                        <Card className="bg-blue-100/50 dark:bg-blue-900/20 border-blue-500 border-2">
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2">
                                     <Lightbulb className="w-5 h-5 text-primary" />
