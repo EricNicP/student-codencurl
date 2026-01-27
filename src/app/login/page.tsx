@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Button } from '@/components/ui/button';
@@ -52,7 +51,7 @@ export default function LoginPage() {
         });
         return;
       }
-
+      
       toast({
         title: t('toast_success_title'),
         description: t('toast_login_success_desc'),
@@ -68,69 +67,86 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2 bg-blue-950">
-      <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto w-full max-w-md">
-           <Card className="border-2 border-black">
-            <CardHeader className="text-center">
-              <CardTitle className="text-3xl font-bold font-headline">{t('welcome_back')}</CardTitle>
-              <CardDescription>{t('login_description')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t('email')}</FormLabel>
-                        <FormControl>
-                          <Input type="email" placeholder="student@example.com" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t('password')}</FormLabel>
-                        <FormControl>
-                          <Input type="password" placeholder="••••••••" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                    {form.formState.isSubmitting ? t('logging_in') : t('login')}
-                  </Button>
-                </form>
-              </Form>
-            </CardContent>
-            <CardFooter>
-               <div className="text-center text-sm w-full">
-                {t('dont_have_account')}{' '}
-                <Link href="/signup" className="underline font-medium">
-                  {t('signup')}
-                </Link>
-              </div>
-            </CardFooter>
-          </Card>
+    <div className="flex flex-col min-h-screen">
+      <header className="px-4 lg:px-6 h-16 flex items-center border-b bg-background z-10 sticky top-0">
+        <Link href="/" className="flex items-center justify-center">
+          <BookUser className="h-6 w-6 text-primary" />
+          <span className="ml-2 text-xl font-bold font-headline">Achievo</span>
+        </Link>
+        <nav className="ml-auto flex gap-2 sm:gap-4">
+          <Button variant="outline" asChild>
+            <Link href="/signup">
+              {t('signup')}
+            </Link>
+          </Button>
+        </nav>
+      </header>
+      <main className="flex-1">
+        <div className="w-full lg:grid lg:grid-cols-2 bg-blue-950 h-full">
+          <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto w-full max-w-md">
+              <Card className="border-2 border-black">
+                <CardHeader className="text-center">
+                  <CardTitle className="text-3xl font-bold font-headline">{t('welcome_back')}</CardTitle>
+                  <CardDescription>{t('login_description')}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                      <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('email')}</FormLabel>
+                            <FormControl>
+                              <Input type="email" placeholder="student@example.com" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="password"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('password')}</FormLabel>
+                            <FormControl>
+                              <Input type="password" placeholder="••••••••" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+                        {form.formState.isSubmitting ? t('logging_in') : t('login')}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+                <CardFooter>
+                  <div className="text-center text-sm w-full">
+                    {t('dont_have_account')}{' '}
+                    <Link href="/signup" className="underline font-medium">
+                      {t('signup')}
+                    </Link>
+                  </div>
+                </CardFooter>
+              </Card>
+            </div>
+          </div>
+          <div className="hidden lg:flex items-center justify-center flex-col text-center p-12">
+            <div className="p-4 border-4 border-primary/20 rounded-full bg-primary/10 text-primary mb-6">
+                <BookUser className="w-12 h-12" />
+            </div>
+            <h2 className="text-4xl font-bold font-headline text-primary">Achievo</h2>
+            <p className="mt-4 text-lg max-w-md text-blue-200">
+              Your central hub to manage and showcase your academic and professional achievements.
+            </p>
+          </div>
         </div>
-      </div>
-      <div className="hidden lg:flex items-center justify-center flex-col text-center p-12">
-        <div className="p-4 border-4 border-primary/20 rounded-full bg-primary/10 text-primary mb-6">
-            <BookUser className="w-12 h-12" />
-        </div>
-        <h2 className="text-4xl font-bold font-headline text-primary">Achievo</h2>
-        <p className="mt-4 text-lg max-w-md text-blue-200">
-          Your central hub to manage and showcase your academic and professional achievements.
-        </p>
-      </div>
+      </main>
     </div>
   );
 }
