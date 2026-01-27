@@ -125,7 +125,7 @@ export default function CareerPage() {
 
     return (
         <div className="container mx-auto space-y-6">
-            <Card>
+            <Card className="border-2 border-blue-500 bg-blue-100 dark:bg-blue-900/50">
                 <CardHeader>
                     <CardTitle className="text-2xl font-headline flex items-center gap-3">
                         <Compass className="w-8 h-8 text-primary" />
@@ -163,7 +163,7 @@ export default function CareerPage() {
                     <h2 className="text-xl font-bold font-headline">{t('here_are_your_suggestions')}</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {suggestions.map((suggestion, index) => (
-                            <Card key={index} className="flex flex-col">
+                            <Card key={index} className="flex flex-col border-2 border-primary bg-card hover:shadow-lg hover:-translate-y-1 transition-transform duration-300">
                                 <CardHeader>
                                     <CardTitle className="flex items-center gap-2">
                                         <Lightbulb className="w-5 h-5 text-primary" />
