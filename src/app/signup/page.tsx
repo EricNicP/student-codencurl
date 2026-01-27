@@ -24,11 +24,8 @@ const formSchema = z.object({
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   phone: z.string().min(10, { message: 'Please enter a valid phone number.' }),
   interests: z.string().min(1, { message: 'Please list at least one interest.' }),
-  branch: z.string({ required_error: 'Please select your branch.' }),
   semester: z.string({ required_error: 'Please select your semester.' }),
 });
-
-const branches = ['Computer', 'Mechanical', 'Electrical', 'Civil', 'Electronics'];
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -57,7 +54,7 @@ export default function SignUpPage() {
         email: values.email,
         phone: values.phone,
         interests: interestsArray,
-        branch: values.branch,
+        branch: 'Computer',
         semester: Number(values.semester),
       });
 
@@ -125,28 +122,6 @@ export default function SignUpPage() {
                     <FormControl>
                       <Input type="password" placeholder="••••••••" {...field} />
                     </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="branch"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('branch')}</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder={t('select_branch_placeholder')} />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {branches.map((branch) => (
-                          <SelectItem key={branch} value={branch}>{branch}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}

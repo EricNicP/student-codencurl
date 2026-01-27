@@ -43,18 +43,7 @@ export default function LoginPage() {
       const userProfileRef = ref(db, `users/${user.uid}`);
       const snapshot = await get(userProfileRef);
 
-      if (snapshot.exists()) {
-        const profile = snapshot.val();
-        if (profile.branch !== 'Computer') {
-          await signOut(auth);
-          toast({
-            variant: 'destructive',
-            title: t('access_denied_branch_title'),
-            description: t('access_denied_branch_desc'),
-          });
-          return;
-        }
-      } else {
+      if (!snapshot.exists()) {
         await signOut(auth);
         toast({
             variant: "destructive",
