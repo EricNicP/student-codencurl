@@ -164,7 +164,7 @@ export default function SubmitActivityPage() {
 
   return (
     <div className="container mx-auto">
-      <Card>
+      <Card className="border-2 border-blue-500 bg-blue-100 dark:bg-blue-900/50">
         <CardHeader>
           <CardTitle className="text-2xl font-headline">{t('submit_new_activity')}</CardTitle>
           <CardDescription>{t('submit_new_activity_desc')}</CardDescription>
@@ -329,5 +329,3 @@ export default function SubmitActivityPage() {
     </div>
   )
 }
-
-    
