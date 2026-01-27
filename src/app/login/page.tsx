@@ -8,7 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { auth, db } from '@/lib/firebase';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { BookUser } from 'lucide-react';
+import { BookUser, GraduationCap } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -85,8 +85,9 @@ export default function LoginPage() {
         <div className="w-full lg:grid lg:grid-cols-2 bg-blue-950 h-full">
           <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
             <div className="mx-auto w-full max-w-md">
-              <Card className="border-2 border-black">
-                <CardHeader className="text-center">
+              <Card className="border-2 border-black ring-2 ring-offset-4 ring-primary/60 ring-offset-blue-950">
+                <CardHeader className="text-center space-y-2">
+                  <GraduationCap className="mx-auto h-12 w-12 text-primary" />
                   <CardTitle className="text-3xl font-bold font-headline">{t('welcome_back')}</CardTitle>
                   <CardDescription>{t('login_description')}</CardDescription>
                 </CardHeader>

@@ -9,7 +9,7 @@ import { auth, db } from '@/lib/firebase';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { ref, set } from 'firebase/database';
-import { BookUser } from 'lucide-react';
+import { BookUser, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -93,8 +93,9 @@ export default function SignUpPage() {
         <div className="w-full lg:grid lg:grid-cols-2 bg-blue-950 h-full">
           <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
             <div className="mx-auto w-full max-w-md">
-              <Card className="border-2 border-black">
-                <CardHeader className="text-center">
+              <Card className="border-2 border-black ring-2 ring-offset-4 ring-primary/60 ring-offset-blue-950">
+                <CardHeader className="text-center space-y-2">
+                    <UserPlus className="mx-auto h-12 w-12 text-primary" />
                     <CardTitle className="text-3xl font-bold font-headline">{t('create_account')}</CardTitle>
                     <CardDescription>{t('signup_description')}</CardDescription>
                 </CardHeader>
