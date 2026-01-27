@@ -147,7 +147,7 @@ export default function SignUpPage() {
                             render={({ field }) => (
                               <FormItem>
                                 <FormLabel>{t('branch')}</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value} suppressHydrationWarning>
+                                <Select onValueChange={field.onChange} value={field.value}>
                                   <FormControl>
                                     <SelectTrigger>
                                       <SelectValue placeholder={t('select_branch_placeholder')} />
@@ -169,7 +169,7 @@ export default function SignUpPage() {
                             render={({ field }) => (
                               <FormItem>
                                 <FormLabel>{t('semester')}</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value} suppressHydrationWarning>
+                                <Select onValueChange={field.onChange} value={field.value}>
                                   <FormControl>
                                     <SelectTrigger>
                                       <SelectValue placeholder={t('select_semester_placeholder')} />
@@ -211,7 +211,7 @@ export default function SignUpPage() {
                               </FormItem>
                             )}
                           />
-                          <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+                          <Button type="submit" className="w-full bg-sky-500 hover:bg-sky-600" disabled={form.formState.isSubmitting}>
                             {form.formState.isSubmitting ? t('creating_account_progress') : t('signup')}
                           </Button>
                         </form>
