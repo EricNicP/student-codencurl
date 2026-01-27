@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from '@/components/ui/button';
@@ -75,10 +76,10 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2">
+    <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2 bg-blue-950">
        <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto w-full max-w-md">
-          <Card>
+          <Card className="border-2 border-black">
             <CardHeader className="text-center">
                 <CardTitle className="text-3xl font-bold font-headline">{t('create_account')}</CardTitle>
                 <CardDescription>{t('signup_description')}</CardDescription>
@@ -212,12 +213,12 @@ export default function SignUpPage() {
           </Card>
         </div>
       </div>
-      <div className="hidden bg-secondary lg:flex items-center justify-center flex-col text-center p-12">
+      <div className="hidden lg:flex items-center justify-center flex-col text-center p-12">
         <div className="p-4 border-4 border-primary/20 rounded-full bg-primary/10 text-primary mb-6">
             <BookUser className="w-12 h-12" />
         </div>
         <h2 className="text-4xl font-bold font-headline text-primary">Achievo</h2>
-        <p className="mt-4 text-lg max-w-md text-muted-foreground">
+        <p className="mt-4 text-lg max-w-md text-blue-200">
           Your central hub to manage and showcase your academic and professional achievements.
         </p>
       </div>
