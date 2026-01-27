@@ -77,9 +77,9 @@ export default function SignUpPage() {
   return (
     <div className="flex flex-col min-h-screen">
        <header className="px-4 lg:px-6 h-16 flex items-center border-b bg-background z-10 sticky top-0">
-        <Link href="/" className="flex items-center justify-center">
-          <BookUser className="h-6 w-6 text-primary" />
-          <span className="ml-2 text-xl font-bold font-headline">Achievo</span>
+        <Link href="/" className="flex items-center justify-center bg-lime-400 border-2 border-black rounded-md px-3 py-1">
+          <BookUser className="h-6 w-6 text-black" />
+          <span className="ml-2 text-xl font-bold font-headline text-black">Achievo</span>
         </Link>
         <nav className="ml-auto flex gap-2 sm:gap-4">
           <Button variant="outline" asChild>
