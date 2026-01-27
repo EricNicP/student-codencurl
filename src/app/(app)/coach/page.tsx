@@ -1,18 +1,24 @@
 
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useAuth } from "@/contexts/AuthContext"
 import { useToast } from "@/hooks/use-toast"
 import { db } from "@/lib/firebase"
-import { Gpa, Attendance } from "@/lib/types"
+import { Gpa, Attendance, AcademicCoachOutput, ChatMessage } from "@/lib/types"
 import { onValue, ref } from "firebase/database"
-import { Loader2, Sparkles, BrainCircuit, Lightbulb, CheckCircle, Target } from "lucide-react"
+import { Loader2, Sparkles, BrainCircuit, CheckCircle, Target, Bot, Send } from "lucide-react"
 import { useLanguage } from "@/contexts/LanguageContext"
-import { academicCoach, AcademicCoachOutput } from "@/ai/flows/academic-coach-flow"
+import { academicCoach } from "@/ai/flows/academic-coach-flow"
+import { academicChatbot } from "@/ai/flows/academic-chatbot-flow"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Textarea } from "@/components/ui/textarea"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { cn } from "@/lib/utils"
 
 function PlanSkeleton() {
     return (
@@ -44,7 +50,16 @@ export default function CoachPage() {
     const [dataLoading, setDataLoading] = useState(true)
     
     const [plan, setPlan] = useState<AcademicCoachOutput | null>(null)
-    const [isGenerating, setIsGenerating] = useState(false)
+    const [isGeneratingPlan, setIsGeneratingPlan] = useState(false)
+
+    const [messages, setMessages] = useState<ChatMessage[]>([])
+    const [userInput, setUserInput] = useState("")
+    const [isBotTyping, setIsBotTyping] = useState(false)
+    const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+     useEffect(() => {
+        setMessages([{ role: 'model', content: t('chatbot_welcome_desc') }])
+    }, [t])
 
     useEffect(() => {
         if (!user) {
@@ -82,6 +97,15 @@ export default function CoachPage() {
         }
     }, [user])
 
+    useEffect(() => {
+        if (scrollAreaRef.current) {
+            scrollAreaRef.current.scrollTo({
+                top: scrollAreaRef.current.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+    }, [messages]);
+
     const handleGetPlan = async () => {
         if (gpaRecords.length === 0 && attendanceRecords.length === 0) {
             toast({
@@ -92,7 +116,7 @@ export default function CoachPage() {
             return;
         }
 
-        setIsGenerating(true);
+        setIsGeneratingPlan(true);
         setPlan(null);
         try {
             const result = await academicCoach({
@@ -108,7 +132,36 @@ export default function CoachPage() {
                 description: t('toast_coach_gen_failed_desc'),
             });
         } finally {
-            setIsGenerating(false);
+            setIsGeneratingPlan(false);
+        }
+    }
+
+    const handleSendMessage = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!userInput.trim() || isBotTyping) return;
+
+        const newMessages: ChatMessage[] = [...messages, { role: 'user', content: userInput }];
+        setMessages(newMessages);
+        setUserInput("");
+        setIsBotTyping(true);
+
+        try {
+            const result = await academicChatbot({
+                history: newMessages,
+                gpaRecords,
+                attendanceRecords,
+            });
+            setMessages(prev => [...prev, { role: 'model', content: result.content }]);
+        } catch (error) {
+            console.error("Chatbot failed:", error);
+            setMessages(prev => [...prev, { role: 'model', content: "Sorry, I'm having trouble connecting right now. Please try again later." }]);
+            toast({
+                variant: "destructive",
+                title: "Chatbot Error",
+                description: "Failed to get a response from the AI.",
+            });
+        } finally {
+            setIsBotTyping(false);
         }
     }
 
@@ -122,56 +175,124 @@ export default function CoachPage() {
                     </CardTitle>
                     <CardDescription>{t('ai_academic_coach_desc')}</CardDescription>
                 </CardHeader>
-                <CardContent>
-                    <Button onClick={handleGetPlan} disabled={isGenerating || dataLoading} size="lg">
-                        {isGenerating ? (
-                            <>
-                                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                                {t('generating_plan')}
-                            </>
-                        ) : (
-                            <>
-                                <Sparkles className="mr-2 h-5 w-5" />
-                                {t('get_my_plan')}
-                            </>
-                        )}
-                    </Button>
-                </CardContent>
             </Card>
 
-            {isGenerating && (
-                 <div className="max-w-2xl mx-auto">
-                    <PlanSkeleton />
-                 </div>
-            )}
-
-            {plan && (
-                <div className="max-w-2xl mx-auto space-y-8">
-                    <h2 className="text-xl font-bold font-headline">{t('here_is_your_plan')}</h2>
-                    <Card className="flex flex-col border-2 border-primary bg-card">
+            <Tabs defaultValue="plan" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="plan">{t('ai_plan')}</TabsTrigger>
+                    <TabsTrigger value="chatbot">{t('ai_chatbot')}</TabsTrigger>
+                </TabsList>
+                <TabsContent value="plan" className="mt-6">
+                    <Card>
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Target className="w-5 h-5 text-primary" />
-                                {t('identified_area_for_improvement')}
-                            </CardTitle>
-                            <CardDescription>{plan.identifiedGap}</CardDescription>
+                             <CardTitle>{t('get_my_plan')}</CardTitle>
+                             <CardDescription>Generate a personalized plan based on your academic data.</CardDescription>
                         </CardHeader>
-                        <CardContent className="flex-grow flex flex-col justify-end">
-                            <div>
-                                <h4 className="font-semibold mb-2">{t('your_action_plan')}</h4>
-                                <ul className="space-y-2 text-sm text-muted-foreground">
-                                    {plan.studyPlan.map((step, i) => (
-                                        <li key={i} className="flex items-start gap-2">
-                                            <CheckCircle className="w-4 h-4 mt-0.5 text-green-500 flex-shrink-0" />
-                                            <span>{step}</span>
-                                        </li>
-                                    ))}
-                                </ul>
+                        <CardContent>
+                            <Button onClick={handleGetPlan} disabled={isGeneratingPlan || dataLoading} size="lg">
+                                {isGeneratingPlan ? (
+                                    <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> {t('generating_plan')}</>
+                                ) : (
+                                    <><Sparkles className="mr-2 h-5 w-5" /> {t('get_my_plan')}</>
+                                )}
+                            </Button>
+                        </CardContent>
+                    </Card>
+
+                    {isGeneratingPlan && (
+                        <div className="mt-6 max-w-2xl mx-auto">
+                            <PlanSkeleton />
+                        </div>
+                    )}
+
+                    {plan && (
+                        <div className="mt-6 max-w-2xl mx-auto space-y-8">
+                            <h2 className="text-xl font-bold font-headline">{t('here_is_your_plan')}</h2>
+                            <Card className="flex flex-col border-2 border-primary bg-card">
+                                <CardHeader>
+                                    <CardTitle className="flex items-center gap-2">
+                                        <Target className="w-5 h-5 text-primary" />
+                                        {t('identified_area_for_improvement')}
+                                    </CardTitle>
+                                    <CardDescription>{plan.identifiedGap}</CardDescription>
+                                </CardHeader>
+                                <CardContent className="flex-grow flex flex-col justify-end">
+                                    <div>
+                                        <h4 className="font-semibold mb-2">{t('your_action_plan')}</h4>
+                                        <ul className="space-y-2 text-sm text-muted-foreground">
+                                            {plan.studyPlan.map((step, i) => (
+                                                <li key={i} className="flex items-start gap-2">
+                                                    <CheckCircle className="w-4 h-4 mt-0.5 text-green-500 flex-shrink-0" />
+                                                    <span>{step}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </div>
+                    )}
+                </TabsContent>
+                <TabsContent value="chatbot" className="mt-6">
+                     <Card>
+                        <CardHeader>
+                           <CardTitle>{t('chatbot')}</CardTitle>
+                           <CardDescription>{t('chatbot_description')}</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="h-[60vh] flex flex-col border rounded-lg">
+                                <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
+                                    <div className="space-y-4">
+                                        {messages.map((message, index) => (
+                                            <div key={index} className={cn("flex items-end gap-2", message.role === 'user' ? 'justify-end' : 'justify-start')}>
+                                                {message.role === 'model' && (
+                                                    <Avatar className="h-8 w-8">
+                                                        <AvatarFallback><Bot className="w-5 h-5" /></AvatarFallback>
+                                                    </Avatar>
+                                                )}
+                                                <div className={cn("max-w-[75%] rounded-lg px-4 py-2", message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
+                                                    <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                        {isBotTyping && (
+                                            <div className="flex items-end gap-2 justify-start">
+                                                <Avatar className="h-8 w-8">
+                                                    <AvatarFallback><Bot className="w-5 h-5" /></AvatarFallback>
+                                                </Avatar>
+                                                <div className="max-w-md rounded-lg px-4 py-2 bg-muted flex items-center justify-center">
+                                                     <div className="w-2 h-2 rounded-full bg-primary animate-bounce [animation-delay:-0.3s]"></div>
+                                                     <div className="w-2 h-2 rounded-full bg-primary animate-bounce [animation-delay:-0.15s] mx-1"></div>
+                                                     <div className="w-2 h-2 rounded-full bg-primary animate-bounce"></div>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </ScrollArea>
+                                <form onSubmit={handleSendMessage} className="p-4 border-t flex items-center gap-2">
+                                    <Textarea
+                                        value={userInput}
+                                        onChange={(e) => setUserInput(e.target.value)}
+                                        placeholder={t('chatbot_placeholder')}
+                                        className="flex-1 resize-none"
+                                        rows={1}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' && !e.shiftKey) {
+                                                e.preventDefault();
+                                                handleSendMessage(e as any);
+                                            }
+                                        }}
+                                        disabled={isBotTyping || dataLoading}
+                                    />
+                                    <Button type="submit" size="icon" disabled={isBotTyping || dataLoading || !userInput.trim()}>
+                                        <Send className="w-5 h-5" />
+                                    </Button>
+                                </form>
                             </div>
                         </CardContent>
                     </Card>
-                </div>
-            )}
+                </TabsContent>
+            </Tabs>
         </div>
     )
 }
