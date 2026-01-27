@@ -15,7 +15,7 @@ import { useLanguage } from "@/contexts/LanguageContext"
 
 function ActivityCardSkeleton() {
     return (
-        <Card>
+        <Card className="border-2 border-blue-500 bg-blue-100 dark:bg-blue-900/50">
             <CardHeader>
                 <div className="flex justify-between items-start">
                     <div>
@@ -101,7 +101,7 @@ function ActivitiesContent() {
         ) : activities.length > 0 ? (
             <div className="space-y-4">
                 {activities.map((activity) => (
-                    <Card key={activity.id}>
+                    <Card key={activity.id} className="border-2 border-blue-500 bg-blue-100 dark:bg-blue-900/50">
                         <CardHeader>
                             <div className="flex justify-between items-start gap-4">
                                 <div className="space-y-1">
@@ -141,7 +141,7 @@ function ActivitiesContent() {
                 ))}
             </div>
         ) : (
-            <Card>
+            <Card className="border-2 border-blue-500 bg-blue-100 dark:bg-blue-900/50">
                 <CardContent className="p-12">
                     <div className="flex flex-col items-center justify-center text-center">
                         <FileText className="w-16 h-16 text-muted-foreground" />
