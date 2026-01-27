@@ -43,7 +43,7 @@ export default function UpcomingEventsPage() {
 
     return (
         <div className="container mx-auto">
-            <Card className="border-4 border-black">
+            <Card className="border-4 border-black bg-blue-100 dark:bg-blue-900/50">
                 <CardHeader>
                     <CardTitle className="text-2xl font-headline">{t('upcoming_events')}</CardTitle>
                     <CardDescription>{t('upcoming_events_desc_page')}</CardDescription>
