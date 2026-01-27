@@ -1,3 +1,4 @@
+
 {
   "welcome_back": "वापसी पर स्वागत है",
   "login_description": "अपने खाते तक पहुंचने के लिए अपनी क्रेडेंशियल दर्ज करें",
@@ -252,5 +253,8 @@
   "access_denied_branch_desc": "केवल कंप्यूटर शाखा के छात्रों को लॉग इन करने की अनुमति है।",
   "semester_selection": "एक सेमेस्टर चुनें",
   "current_semester": "वर्तमान सेमेस्टर",
-  "select_semester_placeholder": "अपना सेमेस्टर चुनें"
+  "select_semester_placeholder": "अपना सेमेस्टर चुनें",
+  "Computer": "कंप्यूटर",
+  "Mechanical": "मैकेनिकल",
+  "ECE": "ईसीई"
 }

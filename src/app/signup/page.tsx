@@ -24,6 +24,7 @@ const formSchema = z.object({
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   phone: z.string().min(10, { message: 'Please enter a valid phone number.' }),
   interests: z.string().min(1, { message: 'Please list at least one interest.' }),
+  branch: z.string({ required_error: 'Please select your branch.' }),
   semester: z.string({ required_error: 'Please select your semester.' }),
 });
 
@@ -39,6 +40,7 @@ export default function SignUpPage() {
       password: '',
       phone: '',
       interests: '',
+      branch: undefined,
       semester: undefined,
     },
   });
@@ -55,7 +57,7 @@ export default function SignUpPage() {
         email: values.email,
         phone: values.phone,
         interests: interestsArray,
-        branch: 'Computer',
+        branch: values.branch,
         semester: Number(values.semester),
       });
 
@@ -129,13 +131,35 @@ export default function SignUpPage() {
               />
                <FormField
                 control={form.control}
+                name="branch"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('branch')}</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value} suppressHydrationWarning>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder={t('select_branch_placeholder')} />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                          <SelectItem value="Computer">Computer</SelectItem>
+                          <SelectItem value="Mechanical">Mechanical</SelectItem>
+                          <SelectItem value="ECE">ECE</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
                 name="semester"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t('semester')}</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value} suppressHydrationWarning>
                       <FormControl>
-                        <SelectTrigger suppressHydrationWarning>
+                        <SelectTrigger>
                           <SelectValue placeholder={t('select_semester_placeholder')} />
                         </SelectTrigger>
                       </FormControl>
@@ -193,5 +217,3 @@ export default function SignUpPage() {
     </div>
   );
 }
-
-    

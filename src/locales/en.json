@@ -1,3 +1,4 @@
+
 {
   "welcome_back": "Welcome Back",
   "login_description": "Enter your credentials to access your account",
@@ -252,5 +253,8 @@
   "access_denied_branch_desc": "Only students from the Computer branch are allowed to log in.",
   "semester_selection": "Select a Semester",
   "current_semester": "Current Semester",
-  "select_semester_placeholder": "Select your semester"
+  "select_semester_placeholder": "Select your semester",
+  "Computer": "Computer",
+  "Mechanical": "Mechanical",
+  "ECE": "ECE"
 }

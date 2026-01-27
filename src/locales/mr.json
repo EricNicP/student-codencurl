@@ -1,3 +1,4 @@
+
 {
   "welcome_back": "पुन्हा स्वागत आहे",
   "login_description": "आपल्या खात्यात प्रवेश करण्यासाठी आपले क्रेडेन्शियल प्रविष्ट करा",
@@ -252,5 +253,8 @@
   "access_denied_branch_desc": "फक्त संगणक शाखेच्या विद्यार्थ्यांना लॉग इन करण्याची परवानगी आहे.",
   "semester_selection": "एक सत्र निवडा",
   "current_semester": "सध्याचे सत्र",
-  "select_semester_placeholder": "आपले सत्र निवडा"
+  "select_semester_placeholder": "आपले सत्र निवडा",
+  "Computer": "संगणक",
+  "Mechanical": "मेकॅनिकल",
+  "ECE": "ईसीई"
 }

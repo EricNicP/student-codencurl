@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useAuth } from "@/contexts/AuthContext"
@@ -18,55 +19,157 @@ import { predictAttendance, AttendancePredictorOutput } from "@/ai/flows/attenda
 import { useLanguage } from "@/contexts/LanguageContext"
 import { Badge } from "@/components/ui/badge"
 
-const computerSubjectsBySemester: Record<string, Record<string, { name: string; status: 'Completed' | 'In Progress' | 'Not Started' }[]>> = {
-  '1': {
-    'Engineering Mathematics - I': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }, { name: 'Topic 3', status: 'Not Started' }],
-    'Engineering Physics': [{ name: 'Topic A', status: 'Completed' }, { name: 'Topic B', status: 'Completed' }, { name: 'Topic C', status: 'In Progress' }],
-    'Basic Electrical Engineering': [{ name: 'Topic X', status: 'Completed' }, { name: 'Topic Y', status: 'Not Started' }, { name: 'Topic Z', status: 'Not Started' }],
-    'Programming for Problem Solving': [{ name: 'Topic P', status: 'Completed' }, { name: 'Topic Q', status: 'In Progress' }, { name: 'Topic R', status: 'In Progress' }],
-  },
-  '2': {
-    'Engineering Mathematics - II': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }, { name: 'Topic 3', status: 'Not Started' }],
-    'Engineering Chemistry': [{ name: 'Topic A', status: 'Completed' }, { name: 'Topic B', status: 'Completed' }, { name: 'Topic C', status: 'In Progress' }],
-    'Engineering Mechanics': [{ name: 'Topic X', status: 'Completed' }, { name: 'Topic Y', status: 'Not Started' }, { name: 'Topic Z', status: 'Not Started' }],
-    'Python Programming': [{ name: 'Topic P', status: 'Completed' }, { name: 'Topic Q', status: 'In Progress' }, { name: 'Topic R', status: 'In Progress' }],
-  },
-  '3': {
-    'Data Structures': [{ name: 'Arrays', status: 'Completed' }, { name: 'Linked Lists', status: 'In Progress' }, { name: 'Stacks', status: 'Not Started' }],
-    'Algorithms': [{ name: 'Sorting', status: 'Completed' }, { name: 'Searching', status: 'Completed' }, { name: 'Graph Traversal', status: 'In Progress' }],
-    'Digital Logic Design': [{ name: 'Boolean Algebra', status: 'Completed' }, { name: 'Combinational Circuits', status: 'Not Started' }, { name: 'Sequential Circuits', status: 'Not Started' }],
-    'Object Oriented Programming': [{ name: 'Classes & Objects', status: 'Completed' }, { name: 'Inheritance', status: 'In Progress' }, { name: 'Polymorphism', status: 'In Progress' }],
-  },
-  '4': {
-      'Operating Systems': [{ name: 'Processes & Threads', status: 'Completed' }, { name: 'Memory Management', status: 'In Progress' }, { name: 'File Systems', status: 'Not Started' }],
-      'Database Management Systems': [{ name: 'SQL', status: 'Completed' }, { name: 'Normalization', status: 'Completed' }, { name: 'Transactions', status: 'In Progress' }],
-      'Computer Networks': [{ name: 'OSI Model', status: 'Completed' }, { name: 'TCP/IP', status: 'Not Started' }, { name: 'Routing', status: 'Not Started' }],
-      'Software Engineering': [{ name: 'SDLC', status: 'Completed' }, { name: 'Agile Methods', status: 'In Progress' }, { name: 'UML', status: 'In Progress' }],
-  },
-  '5': {
-      'Theory of Computation': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }, { name: 'Topic 3', status: 'Not Started' }],
-      'Compiler Design': [{ name: 'Topic A', status: 'Completed' }, { name: 'Topic B', status: 'Completed' }, { name: 'Topic C', status: 'In Progress' }],
-      'Web Development': [{ name: 'HTML & CSS', status: 'Completed' }, { name: 'JavaScript', status: 'Completed' }, { name: 'React', status: 'In Progress' }],
-      'Artificial Intelligence': [{ name: 'Search Algorithms', status: 'Completed' }, { name: 'Logic', status: 'In Progress' }, { name: 'Planning', status: 'In Progress' }],
-  },
-  '6': {
-      'Machine Learning': [{ name: 'Supervised Learning', status: 'Completed' }, { name: 'Unsupervised Learning', status: 'In Progress' }, { name: 'Reinforcement Learning', status: 'Not Started' }],
-      'Cloud Computing': [{ name: 'IaaS, PaaS, SaaS', status: 'Completed' }, { name: 'Virtualization', status: 'Completed' }, { name: 'Containers', status: 'In Progress' }],
-      'Cryptography and Network Security': [{ name: 'Symmetric Ciphers', status: 'Completed' }, { name: 'Asymmetric Ciphers', status: 'Not Started' }, { name: 'Digital Signatures', status: 'Not Started' }],
-      'Data Science': [{ name: 'Data Wrangling', status: 'Completed' }, { name: 'EDA', status: 'In Progress' }, { name: 'Modeling', status: 'In Progress' }],
-  },
-  '7': {
-      'Big Data Analytics': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }, { name: 'Topic 3', status: 'Not Started' }],
-      'Internet of Things': [{ name: 'Topic A', status: 'Completed' }, { name: 'Topic B', status: 'Completed' }, { name: 'Topic C', status: 'In Progress' }],
-      'Mobile Application Development': [{ name: 'Topic X', status: 'Completed' }, { name: 'Topic Y', status: 'Not Started' }, { name: 'Topic Z', status: 'Not Started' }],
-      'Project Management': [{ name: 'Topic P', status: 'Completed' }, { name: 'Topic Q', status: 'In Progress' }, { name: 'Topic R', status: 'In Progress' }],
-  },
-  '8': {
-      'Cyber Security': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }, { name: 'Topic 3', status: 'Not Started' }],
-      'Blockchain Technology': [{ name: 'Topic A', status: 'Completed' }, { name: 'Topic B', status: 'Completed' }, { name: 'Topic C', status: 'In Progress' }],
-      'Quantum Computing': [{ name: 'Topic X', status: 'Completed' }, { name: 'Topic Y', status: 'Not Started' }, { name: 'Topic Z', status: 'Not Started' }],
-      'Final Year Project': [{ name: 'Topic P', status: 'Completed' }, { name: 'Topic Q', status: 'In Progress' }, { name: 'Topic R', status: 'In Progress' }],
-  }
+const allSubjectsAndTopicsByBranch: Record<string, Record<string, Record<string, { name: string; status: 'Completed' | 'In Progress' | 'Not Started' }[]>>> = {
+    Computer: {
+      '1': {
+        'Engineering Mathematics - I': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }, { name: 'Topic 3', status: 'Not Started' }],
+        'Engineering Physics': [{ name: 'Topic A', status: 'Completed' }, { name: 'Topic B', status: 'Completed' }, { name: 'Topic C', status: 'In Progress' }],
+        'Basic Electrical Engineering': [{ name: 'Topic X', status: 'Completed' }, { name: 'Topic Y', status: 'Not Started' }, { name: 'Topic Z', status: 'Not Started' }],
+        'Programming for Problem Solving': [{ name: 'Topic P', status: 'Completed' }, { name: 'Topic Q', status: 'In Progress' }, { name: 'Topic R', status: 'In Progress' }],
+      },
+      '2': {
+        'Engineering Mathematics - II': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }, { name: 'Topic 3', status: 'Not Started' }],
+        'Engineering Chemistry': [{ name: 'Topic A', status: 'Completed' }, { name: 'Topic B', status: 'Completed' }, { name: 'Topic C', status: 'In Progress' }],
+        'Engineering Mechanics': [{ name: 'Topic X', status: 'Completed' }, { name: 'Topic Y', status: 'Not Started' }, { name: 'Topic Z', status: 'Not Started' }],
+        'Python Programming': [{ name: 'Topic P', status: 'Completed' }, { name: 'Topic Q', status: 'In Progress' }, { name: 'Topic R', status: 'In Progress' }],
+      },
+      '3': {
+        'Data Structures': [{ name: 'Arrays', status: 'Completed' }, { name: 'Linked Lists', status: 'In Progress' }, { name: 'Stacks', status: 'Not Started' }],
+        'Algorithms': [{ name: 'Sorting', status: 'Completed' }, { name: 'Searching', status: 'Completed' }, { name: 'Graph Traversal', status: 'In Progress' }],
+        'Digital Logic Design': [{ name: 'Boolean Algebra', status: 'Completed' }, { name: 'Combinational Circuits', status: 'Not Started' }, { name: 'Sequential Circuits', status: 'Not Started' }],
+        'Object Oriented Programming': [{ name: 'Classes & Objects', status: 'Completed' }, { name: 'Inheritance', status: 'In Progress' }, { name: 'Polymorphism', status: 'In Progress' }],
+      },
+      '4': {
+          'Operating Systems': [{ name: 'Processes & Threads', status: 'Completed' }, { name: 'Memory Management', status: 'In Progress' }, { name: 'File Systems', status: 'Not Started' }],
+          'Database Management Systems': [{ name: 'SQL', status: 'Completed' }, { name: 'Normalization', status: 'Completed' }, { name: 'Transactions', status: 'In Progress' }],
+          'Computer Networks': [{ name: 'OSI Model', status: 'Completed' }, { name: 'TCP/IP', status: 'Not Started' }, { name: 'Routing', status: 'Not Started' }],
+          'Software Engineering': [{ name: 'SDLC', status: 'Completed' }, { name: 'Agile Methods', status: 'In Progress' }, { name: 'UML', status: 'In Progress' }],
+      },
+      '5': {
+          'Theory of Computation': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }, { name: 'Topic 3', status: 'Not Started' }],
+          'Compiler Design': [{ name: 'Topic A', status: 'Completed' }, { name: 'Topic B', status: 'Completed' }, { name: 'Topic C', status: 'In Progress' }],
+          'Web Development': [{ name: 'HTML & CSS', status: 'Completed' }, { name: 'JavaScript', status: 'Completed' }, { name: 'React', status: 'In Progress' }],
+          'Artificial Intelligence': [{ name: 'Search Algorithms', status: 'Completed' }, { name: 'Logic', status: 'In Progress' }, { name: 'Planning', status: 'In Progress' }],
+      },
+      '6': {
+          'Machine Learning': [{ name: 'Supervised Learning', status: 'Completed' }, { name: 'Unsupervised Learning', status: 'In Progress' }, { name: 'Reinforcement Learning', status: 'Not Started' }],
+          'Cloud Computing': [{ name: 'IaaS, PaaS, SaaS', status: 'Completed' }, { name: 'Virtualization', status: 'Completed' }, { name: 'Containers', status: 'In Progress' }],
+          'Cryptography and Network Security': [{ name: 'Symmetric Ciphers', status: 'Completed' }, { name: 'Asymmetric Ciphers', status: 'Not Started' }, { name: 'Digital Signatures', status: 'Not Started' }],
+          'Data Science': [{ name: 'Data Wrangling', status: 'Completed' }, { name: 'EDA', status: 'In Progress' }, { name: 'Modeling', status: 'In Progress' }],
+      },
+      '7': {
+          'Big Data Analytics': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }, { name: 'Topic 3', status: 'Not Started' }],
+          'Internet of Things': [{ name: 'Topic A', status: 'Completed' }, { name: 'Topic B', status: 'Completed' }, { name: 'Topic C', status: 'In Progress' }],
+          'Mobile Application Development': [{ name: 'Topic X', status: 'Completed' }, { name: 'Topic Y', status: 'Not Started' }, { name: 'Topic Z', status: 'Not Started' }],
+          'Project Management': [{ name: 'Topic P', status: 'Completed' }, { name: 'Topic Q', status: 'In Progress' }, { name: 'Topic R', status: 'In Progress' }],
+      },
+      '8': {
+          'Cyber Security': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }, { name: 'Topic 3', status: 'Not Started' }],
+          'Blockchain Technology': [{ name: 'Topic A', status: 'Completed' }, { name: 'Topic B', status: 'Completed' }, { name: 'Topic C', status: 'In Progress' }],
+          'Quantum Computing': [{ name: 'Topic X', status: 'Completed' }, { name: 'Topic Y', status: 'Not Started' }, { name: 'Topic Z', status: 'Not Started' }],
+          'Final Year Project': [{ name: 'Topic P', status: 'Completed' }, { name: 'Topic Q', status: 'In Progress' }, { name: 'Topic R', status: 'In Progress' }],
+      }
+    },
+    Mechanical: {
+        '1': {
+            'Engineering Mathematics - I': [{ name: 'Calculus', status: 'Completed' }, { name: 'Linear Algebra', status: 'In Progress' }],
+            'Engineering Physics': [{ name: 'Mechanics', status: 'Completed' }, { name: 'Optics', status: 'In Progress' }],
+            'Engineering Mechanics': [{ name: 'Statics', status: 'Completed' }, { name: 'Dynamics', status: 'Not Started' }],
+            'Workshop Practice': [{ name: 'Fitting', status: 'Completed' }, { name: 'Welding', status: 'In Progress' }],
+        },
+        '2': {
+            'Engineering Mathematics - II': [{ name: 'Differential Equations', status: 'Completed' }, { name: 'Vector Calculus', status: 'In Progress' }],
+            'Engineering Chemistry': [{ name: 'Polymers', status: 'Completed' }, { name: 'Corrosion', status: 'In Progress' }],
+            'Thermodynamics': [{ name: 'First Law', status: 'Completed' }, { name: 'Second Law', status: 'Not Started' }],
+            'Material Science': [{ name: 'Crystalline Structures', status: 'Completed' }, { name: 'Phase Diagrams', status: 'In Progress' }],
+        },
+        '3': {
+            'Fluid Mechanics': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Theory of Machines': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Manufacturing Processes': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Machine Drawing': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+        },
+        '4': {
+            'Heat Transfer': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Mechanical Vibrations': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Design of Machine Elements': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Automobile Engineering': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+        },
+        '5': {
+            'IC Engines': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Operations Research': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Mechatronics': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Finite Element Analysis': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+        },
+        '6': {
+            'Refrigeration and Air Conditioning': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'CAD/CAM': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Control Engineering': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Power Plant Engineering': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+        },
+        '7': {
+            'Computational Fluid Dynamics': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Robotics': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Advanced Manufacturing': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Industrial Engineering': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+        },
+        '8': {
+            'Automotive Design': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Renewable Energy Systems': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Fracture Mechanics': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Final Year Project': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+        }
+    },
+    ECE: {
+        '1': {
+            'Engineering Mathematics - I': [{ name: 'Calculus', status: 'Completed' }, { name: 'Linear Algebra', status: 'In Progress' }],
+            'Engineering Physics': [{ name: 'Electromagnetism', status: 'Completed' }, { name: 'Quantum Mechanics', status: 'In Progress' }],
+            'Basic Electrical Engineering': [{ name: 'DC Circuits', status: 'Completed' }, { name: 'AC Circuits', status: 'Not Started' }],
+            'Electronic Devices': [{ name: 'Diodes', status: 'Completed' }, { name: 'Transistors', status: 'In Progress' }],
+        },
+        '2': {
+            'Engineering Mathematics - II': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Engineering Chemistry': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Network Theory': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Digital Circuits': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+        },
+        '3': {
+            'Analog Circuits': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Signals and Systems': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Electromagnetic Theory': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Data Structures': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+        },
+        '4': {
+            'Microprocessors and Microcontrollers': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Linear Integrated Circuits': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Control Systems': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Communication Theory': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+        },
+        '5': {
+            'Digital Signal Processing': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'VLSI Design': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Computer Architecture': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Information Theory and Coding': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+        },
+        '6': {
+            'Microwave Engineering': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Digital Communication': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Embedded Systems': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Antenna and Wave Propagation': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+        },
+        '7': {
+            'Wireless Communication': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Optical Communication': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Satellite Communication': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Image Processing': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+        },
+        '8': {
+            'Radar and Navigation Aids': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Biomedical Instrumentation': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Advanced Communication Systems': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+            'Final Year Project': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }],
+        }
+    }
 };
 
 export default function AttendancePage() {
@@ -323,7 +426,7 @@ export default function AttendancePage() {
                     </DialogDescription>
                 </DialogHeader>
                 {(() => {
-                const topics = selectedCourseForTopics && profile ? (computerSubjectsBySemester[String(profile.semester)]?.[selectedCourseForTopics] || []) : [];
+                const topics = selectedCourseForTopics && profile ? (allSubjectsAndTopicsByBranch[profile.branch]?.[String(profile.semester)]?.[selectedCourseForTopics] || []) : [];
                 if (topics.length > 0) {
                     return (
                     <div className="py-4 max-h-[60vh] overflow-y-auto">

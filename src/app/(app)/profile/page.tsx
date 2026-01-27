@@ -30,7 +30,7 @@ import { db } from "@/lib/firebase"
 import { UserProfile, ActivityEvent, Gpa, Attendance } from "@/lib/types"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { onValue, ref, update, query, orderByChild, equalTo } from "firebase/database"
-import { AtSign, Edit, Phone, Sparkles, Copy, Loader2, GraduationCap } from "lucide-react"
+import { AtSign, Edit, Phone, Sparkles, Copy, Loader2, GraduationCap, GitBranch } from "lucide-react"
 import React, { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
@@ -49,6 +49,7 @@ const profileFormSchema = z.object({
   interests: z
     .string()
     .min(1, { message: "Please list at least one interest." }),
+  branch: z.string({ required_error: 'Please select your branch.' }),
   semester: z.string({ required_error: 'Please select your semester.' }),
 })
 
@@ -73,6 +74,7 @@ export default function ProfilePage() {
       fullName: "",
       phone: "",
       interests: "",
+      branch: "Computer",
       semester: "1",
     },
   })
@@ -109,6 +111,7 @@ export default function ProfilePage() {
           fullName: profileData.fullName || "",
           phone: profileData.phone || "",
           interests: profileData.interests?.join(", ") || "",
+          branch: profileData.branch || "Computer",
           semester: String(profileData.semester) || "1",
         })
       }
@@ -175,6 +178,7 @@ export default function ProfilePage() {
         fullName: values.fullName,
         phone: values.phone,
         interests: interestsArray,
+        branch: values.branch,
         semester: Number(values.semester),
       })
 
@@ -353,16 +357,22 @@ export default function ProfilePage() {
                     />
                     <FormField
                       control={form.control}
-                      name="interests"
+                      name="branch"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>{t('interests')}</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder="Data Science, Photography"
-                              {...field}
-                            />
-                          </FormControl>
+                          <FormLabel>{t('branch')}</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value} suppressHydrationWarning>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder={t('select_branch_placeholder')} />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="Computer">Computer</SelectItem>
+                                <SelectItem value="Mechanical">Mechanical</SelectItem>
+                                <SelectItem value="ECE">ECE</SelectItem>
+                            </SelectContent>
+                          </Select>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -373,9 +383,9 @@ export default function ProfilePage() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>{t('semester')}</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value} suppressHydrationWarning>
                             <FormControl>
-                              <SelectTrigger suppressHydrationWarning>
+                              <SelectTrigger>
                                 <SelectValue placeholder={t('select_semester_placeholder')} />
                               </SelectTrigger>
                             </FormControl>
@@ -385,6 +395,22 @@ export default function ProfilePage() {
                               ))}
                             </SelectContent>
                           </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="interests"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t('interests')}</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Data Science, Photography"
+                              {...field}
+                            />
+                          </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -421,6 +447,12 @@ export default function ProfilePage() {
               <Phone className="mr-2 h-4 w-4" /> {t('phone_number')}
             </h3>
             <p className="text-lg">{profile.phone}</p>
+          </div>
+          <div>
+            <h3 className="flex items-center text-sm font-semibold text-muted-foreground">
+              <GitBranch className="mr-2 h-4 w-4" /> {t('branch')}
+            </h3>
+            <p className="text-lg">{profile.branch}</p>
           </div>
           <div>
             <h3 className="flex items-center text-sm font-semibold text-muted-foreground">
@@ -472,5 +504,3 @@ export default function ProfilePage() {
     </div>
   )
 }
-
-    

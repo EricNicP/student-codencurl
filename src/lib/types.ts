@@ -5,7 +5,7 @@ export interface UserProfile {
   email: string;
   interests: string[];
   phone: string;
-  branch: string;
+  branch: 'Computer' | 'Mechanical' | 'ECE';
   semester: number;
 }
 

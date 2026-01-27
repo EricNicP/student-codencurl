@@ -1,19 +1,42 @@
 
-import { ref, set } from "firebase/database";
+import { ref, set, get } from "firebase/database";
 import { db } from "./firebase";
+import { UserProfile } from "./types";
 
 // A small, transparent 1x1px png image as a Base64 string
 const placeholderImage = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
-const allComputerSubjects: { [key: number]: string[] } = {
-  1: ['Engineering Mathematics - I', 'Engineering Physics', 'Basic Electrical Engineering', 'Programming for Problem Solving'],
-  2: ['Engineering Mathematics - II', 'Engineering Chemistry', 'Engineering Mechanics', 'Python Programming'],
-  3: ['Data Structures', 'Algorithms', 'Digital Logic Design', 'Object Oriented Programming'],
-  4: ['Operating Systems', 'Database Management Systems', 'Computer Networks', 'Software Engineering'],
-  5: ['Theory of Computation', 'Compiler Design', 'Web Development', 'Artificial Intelligence'],
-  6: ['Machine Learning', 'Cloud Computing', 'Cryptography and Network Security', 'Data Science'],
-  7: ['Big Data Analytics', 'Internet of Things', 'Mobile Application Development', 'Project Management'],
-  8: ['Cyber Security', 'Blockchain Technology', 'Quantum Computing', 'Final Year Project'],
+const allSubjects: { [key: string]: { [key: number]: string[] } } = {
+  Computer: {
+    1: ['Engineering Mathematics - I', 'Engineering Physics', 'Basic Electrical Engineering', 'Programming for Problem Solving'],
+    2: ['Engineering Mathematics - II', 'Engineering Chemistry', 'Engineering Mechanics', 'Python Programming'],
+    3: ['Data Structures', 'Algorithms', 'Digital Logic Design', 'Object Oriented Programming'],
+    4: ['Operating Systems', 'Database Management Systems', 'Computer Networks', 'Software Engineering'],
+    5: ['Theory of Computation', 'Compiler Design', 'Web Development', 'Artificial Intelligence'],
+    6: ['Machine Learning', 'Cloud Computing', 'Cryptography and Network Security', 'Data Science'],
+    7: ['Big Data Analytics', 'Internet of Things', 'Mobile Application Development', 'Project Management'],
+    8: ['Cyber Security', 'Blockchain Technology', 'Quantum Computing', 'Final Year Project'],
+  },
+  Mechanical: {
+    1: ['Engineering Mathematics - I', 'Engineering Physics', 'Engineering Mechanics', 'Workshop Practice'],
+    2: ['Engineering Mathematics - II', 'Engineering Chemistry', 'Thermodynamics', 'Material Science'],
+    3: ['Fluid Mechanics', 'Theory of Machines', 'Manufacturing Processes', 'Machine Drawing'],
+    4: ['Heat Transfer', 'Mechanical Vibrations', 'Design of Machine Elements', 'Automobile Engineering'],
+    5: ['IC Engines', 'Operations Research', 'Mechatronics', 'Finite Element Analysis'],
+    6: ['Refrigeration and Air Conditioning', 'CAD/CAM', 'Control Engineering', 'Power Plant Engineering'],
+    7: ['Computational Fluid Dynamics', 'Robotics', 'Advanced Manufacturing', 'Industrial Engineering'],
+    8: ['Automotive Design', 'Renewable Energy Systems', 'Fracture Mechanics', 'Final Year Project'],
+  },
+  ECE: {
+    1: ['Engineering Mathematics - I', 'Engineering Physics', 'Basic Electrical Engineering', 'Electronic Devices'],
+    2: ['Engineering Mathematics - II', 'Engineering Chemistry', 'Network Theory', 'Digital Circuits'],
+    3: ['Analog Circuits', 'Signals and Systems', 'Electromagnetic Theory', 'Data Structures'],
+    4: ['Microprocessors and Microcontrollers', 'Linear Integrated Circuits', 'Control Systems', 'Communication Theory'],
+    5: ['Digital Signal Processing', 'VLSI Design', 'Computer Architecture', 'Information Theory and Coding'],
+    6: ['Microwave Engineering', 'Digital Communication', 'Embedded Systems', 'Antenna and Wave Propagation'],
+    7: ['Wireless Communication', 'Optical Communication', 'Satellite Communication', 'Image Processing'],
+    8: ['Radar and Navigation Aids', 'Biomedical Instrumentation', 'Advanced Communication Systems', 'Final Year Project'],
+  }
 };
 
 
@@ -74,19 +97,32 @@ const sampleGpaData = {
 };
 
 export async function seedDatabase(uid: string) {
+    const userProfileRef = ref(db, `users/${uid}`);
+    const snapshot = await get(userProfileRef);
+    if (!snapshot.exists()) {
+        throw new Error("Cannot seed database before profile is created.");
+    }
+    const userProfile = snapshot.val() as UserProfile;
+    const userBranch = userProfile.branch || 'Computer';
+
+    const subjectsForBranch = allSubjects[userBranch];
+    if (!subjectsForBranch) {
+        throw new Error(`Invalid branch found in user profile: ${userBranch}`);
+    }
+
     const sampleAttendanceData: { [key: string]: any } = {};
     const currentYear = new Date().getFullYear();
     const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
     let recordId = 1;
-    for (const sem in allComputerSubjects) {
-        if (Object.prototype.hasOwnProperty.call(allComputerSubjects, sem)) {
+    for (const sem in subjectsForBranch) {
+        if (Object.prototype.hasOwnProperty.call(subjectsForBranch, sem)) {
             const semester = Number(sem);
-            const subjects = allComputerSubjects[semester];
+            const subjects = subjectsForBranch[semester];
 
             subjects.forEach(subject => {
                 const total = 20;
-                const present = Math.floor(Math.random() * 8) + 13;
+                const present = Math.floor(Math.random() * 8) + 13; // Between 13 and 20
                 const percentage = Math.round((present / total) * 100);
                 
                 sampleAttendanceData[`att-${recordId++}`] = {
@@ -102,8 +138,13 @@ export async function seedDatabase(uid: string) {
         }
     }
 
-
     const today = new Date();
+    
+    // Pick two subjects from the user's current semester to create exams for.
+    const currentSemesterSubjects = subjectsForBranch[userProfile.semester] || subjectsForBranch[1];
+    const examSubject1 = currentSemesterSubjects[0];
+    const examSubject2 = currentSemesterSubjects[1];
+
     const examDatePanic = new Date(today);
     examDatePanic.setDate(today.getDate() + 10);
 
@@ -112,29 +153,27 @@ export async function seedDatabase(uid: string) {
 
     const sampleExams = {
         'exam-1': {
-            course: 'Data Structures',
+            course: examSubject1,
             date: examDatePanic.toISOString().split('T')[0],
-            semester: 3,
+            semester: userProfile.semester,
             syllabus: [
-                { id: 'ds-1', name: 'Arrays and Strings', weightage: 15, priority: 'High', status: 'Completed' },
-                { id: 'ds-2', name: 'Linked Lists', weightage: 20, priority: 'High', status: 'In Progress' },
-                { id: 'ds-3', name: 'Stacks and Queues', weightage: 15, priority: 'Medium', status: 'Not Started' },
-                { id: 'ds-4', name: 'Trees and Graphs', weightage: 30, priority: 'High', status: 'Not Started' },
-                { id: 'ds-5', name: 'Hash Tables', weightage: 10, priority: 'Medium', status: 'Completed' },
-                { id: 'ds-6', name: 'Heaps', weightage: 10, priority: 'Low', status: 'Not Started' },
+                { id: 'sub1-1', name: 'Topic 1: Introduction', weightage: 15, priority: 'High', status: 'Completed' },
+                { id: 'sub1-2', name: 'Topic 2: Core Concepts', weightage: 20, priority: 'High', status: 'In Progress' },
+                { id: 'sub1-3', name: 'Topic 3: Advanced Methods', weightage: 30, priority: 'High', status: 'Not Started' },
+                { id: 'sub1-4', name: 'Topic 4: Applications', weightage: 25, priority: 'Medium', status: 'Not Started' },
+                { id: 'sub1-5', name: 'Topic 5: Case Studies', weightage: 10, priority: 'Low', status: 'Not Started' },
             ]
         },
         'exam-2': {
-            course: 'Web Development',
+            course: examSubject2,
             date: examDateNormal.toISOString().split('T')[0],
-            semester: 5,
+            semester: userProfile.semester,
             syllabus: [
-                { id: 'wd-1', name: 'HTML & CSS', weightage: 10, priority: 'High', status: 'Completed' },
-                { id: 'wd-2', name: 'JavaScript Fundamentals', weightage: 20, priority: 'High', status: 'Completed' },
-                { id: 'wd-3', name: 'React Basics', weightage: 25, priority: 'High', status: 'In Progress' },
-                { id: 'wd-4', name: 'State Management', weightage: 20, priority: 'Medium', status: 'Not Started' },
-                { id: 'wd-5', name: 'Next.js Routing', weightage: 15, priority: 'High', status: 'Not Started' },
-                { id: 'wd-6', name: 'Firebase Integration', weightage: 10, priority: 'Low', status: 'Not Started' },
+                { id: 'sub2-1', name: 'Module A: Basics', weightage: 10, priority: 'High', status: 'Completed' },
+                { id: 'sub2-2', name: 'Module B: Intermediate', weightage: 20, priority: 'High', status: 'Completed' },
+                { id: 'sub2-3', name: 'Module C: Expert Level', weightage: 40, priority: 'High', status: 'In Progress' },
+                { id: 'sub2-4', name: 'Module D: Practical Use', weightage: 20, priority: 'Medium', status: 'Not Started' },
+                { id: 'sub2-5', name: 'Module E: Future Trends', weightage: 10, priority: 'Low', status: 'Not Started' },
             ]
         }
     };
@@ -148,7 +187,7 @@ export async function seedDatabase(uid: string) {
         await set(ref(db, `users/${uid}/attendance`), sampleAttendanceData);
         await set(ref(db, `users/${uid}/exams`), sampleExams);
         
-        console.log(`Database seeded successfully for user ${uid}!`);
+        console.log(`Database seeded successfully for user ${uid} in branch ${userBranch}!`);
     } catch (error) {
         console.error('Error seeding database:', error);
         throw error;
