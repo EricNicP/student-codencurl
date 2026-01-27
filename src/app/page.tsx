@@ -6,7 +6,7 @@ import { BookUser, ArrowRight } from 'lucide-react';
 import React from 'react';
 
 export default function Home() {
-  const [year, setYear] = React.useState(new Date().getFullYear());
+  const [year, setYear] = React.useState<number>();
 
   React.useEffect(() => {
     setYear(new Date().getFullYear());

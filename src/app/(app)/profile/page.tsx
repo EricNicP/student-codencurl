@@ -258,7 +258,7 @@ export default function ProfilePage() {
                   <Edit className="h-4 w-4" />
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]" suppressHydrationWarning>
+              <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
                   <DialogTitle>{t('edit_profile')}</DialogTitle>
                   <DialogDescription>
@@ -306,9 +306,9 @@ export default function ProfilePage() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>{t('branch')}</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value} suppressHydrationWarning>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
-                              <SelectTrigger>
+                              <SelectTrigger suppressHydrationWarning>
                                 <SelectValue placeholder={t('select_branch_placeholder')} />
                               </SelectTrigger>
                             </FormControl>
@@ -328,9 +328,9 @@ export default function ProfilePage() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>{t('semester')}</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value} suppressHydrationWarning>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
-                              <SelectTrigger>
+                              <SelectTrigger suppressHydrationWarning>
                                 <SelectValue placeholder={t('select_semester_placeholder')} />
                               </SelectTrigger>
                             </FormControl>
