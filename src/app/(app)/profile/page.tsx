@@ -246,7 +246,7 @@ export default function ProfilePage() {
 
   return (
     <div className="container mx-auto">
-      <Card>
+      <Card className="border-4 border-purple-500 bg-purple-100 dark:bg-purple-900/50">
         <CardHeader className="relative items-center space-y-4 text-center">
           <div className="absolute top-4 right-4 flex gap-2">
             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
@@ -422,3 +422,5 @@ export default function ProfilePage() {
     </div>
   )
 }
+
+    
