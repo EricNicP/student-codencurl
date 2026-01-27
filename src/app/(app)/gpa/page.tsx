@@ -247,7 +247,7 @@ export default function GpaPage() {
           </Dialog>
         </CardHeader>
         <CardContent className="space-y-6">
-          <Card className="bg-primary/10">
+          <Card className="bg-primary/10 border-4 border-primary">
             <CardHeader>
               <CardTitle className="text-lg text-primary">{t('overall_gpa_card_title')}</CardTitle>
             </CardHeader>
@@ -300,3 +300,5 @@ export default function GpaPage() {
     </div>
   )
 }
+
+    
