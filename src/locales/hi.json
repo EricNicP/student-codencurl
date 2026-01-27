@@ -252,5 +252,7 @@
   "access_denied_branch_title": "पहुंच अस्वीकृत",
   "access_denied_branch_desc": "केवल कंप्यूटर शाखा के छात्रों को लॉग इन करने की अनुमति है।",
   "semester_selection": "एक सेमेस्टर चुनें",
-  "no_attendance_for_semester_desc": "सेमेस्टर {{semester}} के लिए कोई उपस्थिति रिकॉर्ड नहीं मिला।"
+  "no_attendance_for_semester_desc": "सेमेस्टर {{semester}} के लिए कोई उपस्थिति रिकॉर्ड नहीं मिला।",
+  "current_semester": "वर्तमान सेमेस्टर",
+  "select_semester_placeholder": "अपना सेमेस्टर चुनें"
 }

@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -29,13 +30,14 @@ import { db } from "@/lib/firebase"
 import { UserProfile, ActivityEvent, Gpa, Attendance } from "@/lib/types"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { onValue, ref, update, query, orderByChild, equalTo } from "firebase/database"
-import { AtSign, Edit, Phone, Sparkles, Copy, Loader2 } from "lucide-react"
+import { AtSign, Edit, Phone, Sparkles, Copy, Loader2, GraduationCap } from "lucide-react"
 import React, { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
 import { useLanguage } from "@/contexts/LanguageContext"
 import { summarizeAchievements, AchievementSummarizerOutput } from "@/ai/flows/achievement-summarizer-flow"
 import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 const profileFormSchema = z.object({
   fullName: z
@@ -47,6 +49,7 @@ const profileFormSchema = z.object({
   interests: z
     .string()
     .min(1, { message: "Please list at least one interest." }),
+  semester: z.string({ required_error: 'Please select your semester.' }),
 })
 
 export default function ProfilePage() {
@@ -70,6 +73,7 @@ export default function ProfilePage() {
       fullName: "",
       phone: "",
       interests: "",
+      semester: "1",
     },
   })
 
@@ -105,6 +109,7 @@ export default function ProfilePage() {
           fullName: profileData.fullName || "",
           phone: profileData.phone || "",
           interests: profileData.interests?.join(", ") || "",
+          semester: String(profileData.semester) || "1",
         })
       }
       checkAllLoaded();
@@ -170,6 +175,7 @@ export default function ProfilePage() {
         fullName: values.fullName,
         phone: values.phone,
         interests: interestsArray,
+        semester: Number(values.semester),
       })
 
       toast({
@@ -361,6 +367,28 @@ export default function ProfilePage() {
                         </FormItem>
                       )}
                     />
+                     <FormField
+                      control={form.control}
+                      name="semester"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t('semester')}</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder={t('select_semester_placeholder')} />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {Array.from({ length: 8 }, (_, i) => i + 1).map((sem) => (
+                                  <SelectItem key={sem} value={String(sem)}>{sem}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                     <DialogFooter>
                       <Button
                         type="submit"
@@ -386,7 +414,7 @@ export default function ProfilePage() {
           </CardTitle>
           <CardDescription>{profile.email}</CardDescription>
         </CardHeader>
-        <CardContent className="mt-4 space-y-6">
+        <CardContent className="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           
           <div>
             <h3 className="flex items-center text-sm font-semibold text-muted-foreground">
@@ -395,6 +423,12 @@ export default function ProfilePage() {
             <p className="text-lg">{profile.phone}</p>
           </div>
           <div>
+            <h3 className="flex items-center text-sm font-semibold text-muted-foreground">
+              <GraduationCap className="mr-2 h-4 w-4" /> {t('current_semester')}
+            </h3>
+            <p className="text-lg">{profile.semester}</p>
+          </div>
+          <div className="lg:col-span-3">
             <h3 className="flex items-center text-sm font-semibold text-muted-foreground">
               <Sparkles className="mr-2 h-4 w-4" /> {t('interests')}
             </h3>

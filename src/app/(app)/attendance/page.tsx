@@ -3,7 +3,7 @@
 
 import { useAuth } from "@/contexts/AuthContext"
 import { db } from "@/lib/firebase"
-import { Attendance } from "@/lib/types"
+import { Attendance, UserProfile } from "@/lib/types"
 import { onValue, ref } from "firebase/database"
 import React, { useEffect, useState, useMemo } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -75,9 +75,10 @@ export default function AttendancePage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
+  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [rawRecords, setRawRecords] = useState<Attendance[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedSemester, setSelectedSemester] = useState('1');
+  const [selectedSemester, setSelectedSemester] = useState<string | undefined>();
 
   const [prediction, setPrediction] = useState<AttendancePredictorOutput | null>(null);
   const [isPredicting, setIsPredicting] = useState(false);
@@ -93,9 +94,34 @@ export default function AttendancePage() {
         return;
     }
 
+    const profileRef = ref(db, `users/${user.uid}`);
     const attendanceRef = ref(db, `users/${user.uid}/attendance`);
+    
+    let profileLoaded = false;
+    let attendanceLoaded = false;
 
-    const unsubscribe = onValue(attendanceRef, (snapshot) => {
+    const checkAllDataLoaded = () => {
+        if(profileLoaded && attendanceLoaded) {
+            setLoading(false);
+        }
+    }
+
+    const unsubProfile = onValue(profileRef, (snapshot) => {
+        if(snapshot.exists()){
+            const profileData = snapshot.val() as UserProfile;
+            setProfile(profileData);
+            if (!selectedSemester) {
+                setSelectedSemester(String(profileData.semester));
+            }
+        }
+        profileLoaded = true;
+        checkAllDataLoaded();
+    }, () => {
+        profileLoaded = true;
+        checkAllDataLoaded();
+    });
+
+    const unsubAttendance = onValue(attendanceRef, (snapshot) => {
       const data = snapshot.val()
       if (data) {
         const attendanceList: Attendance[] = Object.entries(data).map(([id, value]) => ({
@@ -106,11 +132,18 @@ export default function AttendancePage() {
       } else {
         setRawRecords([])
       }
-      setLoading(false)
-    }, () => setLoading(false))
+      attendanceLoaded = true;
+      checkAllDataLoaded();
+    }, () => {
+        attendanceLoaded = true;
+        checkAllDataLoaded();
+    });
 
-    return () => unsubscribe()
-  }, [user])
+    return () => {
+        unsubProfile();
+        unsubAttendance();
+    }
+  }, [user, selectedSemester])
 
   async function handleGetPrediction(record: Attendance) {
     if (!record) return;
@@ -180,12 +213,12 @@ export default function AttendancePage() {
         </CardHeader>
         <CardContent>
             <div className="max-w-xs">
-                <Select value={selectedSemester} onValueChange={setSelectedSemester}>
+                <Select value={selectedSemester} onValueChange={setSelectedSemester} disabled={!profile}>
                     <SelectTrigger>
                         <SelectValue placeholder={t('semester_selection')} />
                     </SelectTrigger>
                     <SelectContent>
-                        {Array.from({ length: 8 }, (_, i) => i + 1).map(sem => (
+                        {profile && Array.from({ length: profile.semester }, (_, i) => profile.semester - i).map(sem => (
                             <SelectItem key={sem} value={String(sem)}>
                                 {t('semester')} {sem}
                             </SelectItem>
@@ -269,7 +302,7 @@ export default function AttendancePage() {
                 <ClipboardCheck className="w-16 h-16 text-muted-foreground" />
                 <h3 className="mt-4 text-lg font-semibold">{t('no_attendance_records')}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">
-                    {t('no_attendance_for_semester_desc', { semester: selectedSemester })}
+                    {t('no_attendance_for_semester_desc', { semester: selectedSemester || '' })}
                 </p>
             </CardContent>
         </Card>
@@ -311,7 +344,7 @@ export default function AttendancePage() {
                     </DialogDescription>
                 </DialogHeader>
                 {(() => {
-                const topics = selectedCourseForTopics ? (computerSubjectsBySemester[selectedSemester]?.[selectedCourseForTopics] || []) : [];
+                const topics = selectedCourseForTopics && selectedSemester ? (computerSubjectsBySemester[selectedSemester]?.[selectedCourseForTopics] || []) : [];
                 if (topics.length > 0) {
                     return (
                     <div className="py-4 max-h-[60vh] overflow-y-auto">

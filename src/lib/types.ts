@@ -6,6 +6,7 @@ export interface UserProfile {
   interests: string[];
   phone: string;
   branch: string;
+  semester: number;
 }
 
 export interface ActivityEvent {
@@ -70,6 +71,7 @@ export interface Exam {
   course: string;
   date: string;
   syllabus: SyllabusTopic[];
+  semester: number;
 }
 
 export interface StudySession {

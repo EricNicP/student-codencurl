@@ -252,5 +252,7 @@
   "access_denied_branch_title": "प्रवेश नाकारला",
   "access_denied_branch_desc": "फक्त संगणक शाखेच्या विद्यार्थ्यांना लॉग इन करण्याची परवानगी आहे.",
   "semester_selection": "एक सत्र निवडा",
-  "no_attendance_for_semester_desc": "सत्र {{semester}} साठी कोणतेही उपस्थिती रेकॉर्ड आढळले नाहीत."
+  "no_attendance_for_semester_desc": "सत्र {{semester}} साठी कोणतेही उपस्थिती रेकॉर्ड आढळले नाहीत.",
+  "current_semester": "सध्याचे सत्र",
+  "select_semester_placeholder": "आपले सत्र निवडा"
 }

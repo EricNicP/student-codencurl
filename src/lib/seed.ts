@@ -114,6 +114,7 @@ export async function seedDatabase(uid: string) {
         'exam-1': {
             course: 'Data Structures',
             date: examDatePanic.toISOString().split('T')[0],
+            semester: 3,
             syllabus: [
                 { id: 'ds-1', name: 'Arrays and Strings', weightage: 15, priority: 'High', status: 'Completed' },
                 { id: 'ds-2', name: 'Linked Lists', weightage: 20, priority: 'High', status: 'In Progress' },
@@ -126,6 +127,7 @@ export async function seedDatabase(uid: string) {
         'exam-2': {
             course: 'Web Development',
             date: examDateNormal.toISOString().split('T')[0],
+            semester: 5,
             syllabus: [
                 { id: 'wd-1', name: 'HTML & CSS', weightage: 10, priority: 'High', status: 'Completed' },
                 { id: 'wd-2', name: 'JavaScript Fundamentals', weightage: 20, priority: 'High', status: 'Completed' },

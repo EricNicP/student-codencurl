@@ -252,5 +252,7 @@
   "access_denied_branch_title": "Access Denied",
   "access_denied_branch_desc": "Only students from the Computer branch are allowed to log in.",
   "semester_selection": "Select a Semester",
-  "no_attendance_for_semester_desc": "No attendance records found for Semester {{semester}}."
+  "no_attendance_for_semester_desc": "No attendance records found for Semester {{semester}}.",
+  "current_semester": "Current Semester",
+  "select_semester_placeholder": "Select your semester"
 }

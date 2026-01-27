@@ -25,6 +25,7 @@ const formSchema = z.object({
   phone: z.string().min(10, { message: 'Please enter a valid phone number.' }),
   interests: z.string().min(1, { message: 'Please list at least one interest.' }),
   branch: z.string({ required_error: 'Please select your branch.' }),
+  semester: z.string({ required_error: 'Please select your semester.' }),
 });
 
 const branches = ['Computer', 'Mechanical', 'Electrical', 'Civil', 'Electronics'];
@@ -57,6 +58,7 @@ export default function SignUpPage() {
         phone: values.phone,
         interests: interestsArray,
         branch: values.branch,
+        semester: Number(values.semester),
       });
 
       toast({
@@ -142,6 +144,28 @@ export default function SignUpPage() {
                       <SelectContent>
                         {branches.map((branch) => (
                           <SelectItem key={branch} value={branch}>{branch}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="semester"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('semester')}</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder={t('select_semester_placeholder')} />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {Array.from({ length: 8 }, (_, i) => i + 1).map((sem) => (
+                            <SelectItem key={sem} value={String(sem)}>{sem}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>

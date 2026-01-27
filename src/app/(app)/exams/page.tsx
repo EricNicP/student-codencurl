@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useMemo } from 'react';
@@ -10,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useAuth } from '@/contexts/AuthContext';
 import { db } from '@/lib/firebase';
-import { Exam, StudyPlan, SyllabusTopic } from '@/lib/types';
+import { Exam, StudyPlan, SyllabusTopic, UserProfile } from '@/lib/types';
 import { onValue, ref } from 'firebase/database';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/hooks/use-toast';
@@ -154,6 +155,7 @@ export default function ExamsPage() {
     const { t } = useLanguage();
     const { toast } = useToast();
     const [exams, setExams] = useState<Exam[]>([]);
+    const [profile, setProfile] = useState<UserProfile | null>(null);
     const [loading, setLoading] = useState(true);
     
     const [selectedExam, setSelectedExam] = useState<Exam | null>(null);
@@ -166,6 +168,25 @@ export default function ExamsPage() {
             setLoading(false);
             return;
         }
+
+        let profileLoaded = false;
+        let examsLoaded = false;
+        const checkAllLoaded = () => {
+            if (profileLoaded && examsLoaded) {
+                setLoading(false);
+            }
+        };
+
+        const profileRef = ref(db, `users/${user.uid}`);
+        const unsubProfile = onValue(profileRef, (snapshot) => {
+            setProfile(snapshot.val());
+            profileLoaded = true;
+            checkAllLoaded();
+        }, () => {
+            profileLoaded = true;
+            checkAllLoaded();
+        });
+
         const examsRef = ref(db, `users/${user.uid}/exams`);
         const unsubscribe = onValue(examsRef, (snapshot) => {
             const data = snapshot.val();
@@ -174,10 +195,17 @@ export default function ExamsPage() {
                 ...value as Omit<Exam, 'id'>,
             })).sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()) : [];
             setExams(examList);
-            setLoading(false);
-        }, () => setLoading(false));
+            examsLoaded = true;
+            checkAllLoaded();
+        }, () => {
+            examsLoaded = true;
+            checkAllLoaded();
+        });
 
-        return () => unsubscribe();
+        return () => {
+            unsubProfile();
+            unsubscribe();
+        };
     }, [user]);
 
     const handleGeneratePlan = async (exam: Exam) => {
@@ -201,6 +229,11 @@ export default function ExamsPage() {
         }
     };
 
+    const filteredExams = useMemo(() => {
+        if (!profile) return [];
+        return exams.filter(exam => exam.semester <= profile.semester);
+    }, [exams, profile]);
+
     return (
         <div className="container mx-auto space-y-6">
             <Card>
@@ -218,9 +251,9 @@ export default function ExamsPage() {
                     <ExamCardSkeleton />
                     <ExamCardSkeleton />
                 </div>
-            ) : exams.length > 0 ? (
+            ) : filteredExams.length > 0 ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {exams.map(exam => (
+                    {filteredExams.map(exam => (
                        <ExamCard 
                             key={exam.id}
                             exam={exam}
