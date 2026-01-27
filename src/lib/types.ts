@@ -18,6 +18,7 @@ export interface ActivityEvent {
   description: string;
   status: 'Verified' | 'Not-Verified';
   image?: string;
+  imageHint?: string;
   keywords?: string[];
   locationType?: 'college' | 'outside';
   institutionName?: string;
@@ -50,6 +51,7 @@ export interface UpcomingEvent {
   type: string;
   keywords: string[];
   image: string;
+  imageHint?: string;
 }
 
 export interface CareerSuggestion {

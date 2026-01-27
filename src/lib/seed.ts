@@ -3,9 +3,6 @@ import { ref, set, get } from "firebase/database";
 import { db } from "./firebase";
 import { UserProfile } from "./types";
 
-// A small, transparent 1x1px png image as a Base64 string
-const placeholderImage = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
-
 const allSubjects: { [key: string]: { [key: number]: string[] } } = {
   Computer: {
     1: ['Engineering Mathematics - I', 'Engineering Physics', 'Basic Electrical Engineering', 'Programming for Problem Solving'],
@@ -47,7 +44,8 @@ const sampleEvents = {
         date: '2024-09-15',
         type: 'Conferences and workshops',
         keywords: ['Web Dev', 'React', 'Next.js'],
-        image: placeholderImage,
+        image: 'https://picsum.photos/seed/webdev/600/400',
+        imageHint: 'web development',
     },
     'event-2': {
         title: 'Google Cloud Certification Sprint',
@@ -55,7 +53,8 @@ const sampleEvents = {
         date: '2024-10-05',
         type: 'Certifications',
         keywords: ['GCP', 'Cloud', 'Certification'],
-        image: placeholderImage,
+        image: 'https://picsum.photos/seed/cloud/600/400',
+        imageHint: 'cloud certification',
     },
     'event-3': {
         title: 'AI Hackathon 2024',
@@ -63,7 +62,8 @@ const sampleEvents = {
         date: '2024-10-19',
         type: 'Competitions',
         keywords: ['AI', 'Hackathon', 'Gemini'],
-        image: placeholderImage,
+        image: 'https://picsum.photos/seed/aihack/600/400',
+        imageHint: 'AI hackathon',
     },
      'event-4': {
         title: 'Tech Club: Intro to UI/UX',
@@ -71,7 +71,8 @@ const sampleEvents = {
         date: '2024-09-22',
         type: 'Club Activities',
         keywords: ['UI/UX', 'Figma', 'Design'],
-        image: placeholderImage,
+        image: 'https://picsum.photos/seed/uiux/600/400',
+        imageHint: 'UI UX',
     },
      'event-5': {
         title: 'Community Code Camp',
@@ -79,7 +80,8 @@ const sampleEvents = {
         date: '2024-11-02',
         type: 'Community Service',
         keywords: ['Volunteer', 'Teaching', 'Python'],
-        image: placeholderImage,
+        image: 'https://picsum.photos/seed/codecamp/600/400',
+        imageHint: 'coding community',
     },
      'event-6': {
         title: 'Student Leadership Summit',
@@ -87,7 +89,8 @@ const sampleEvents = {
         date: '2024-11-09',
         type: 'Leadership Roles',
         keywords: ['Leadership', 'Networking'],
-        image: placeholderImage,
+        image: 'https://picsum.photos/seed/leader/600/400',
+        imageHint: 'leadership summit',
     },
 };
 

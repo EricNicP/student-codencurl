@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -77,7 +78,7 @@ export default function UpcomingEventsPage() {
                                         <Link key={event.id} href={`/events/${event.id}`}>
                                             <Card className="h-full group overflow-hidden hover:border-primary transition-colors border-4 border-black bg-muted">
                                                 <div className="relative w-full h-40">
-                                                    <Image src={event.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='} alt={event.title} layout="fill" objectFit="cover" className="group-hover:scale-105 transition-transform"/>
+                                                    <Image src={event.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='} alt={event.title} layout="fill" objectFit="cover" className="group-hover:scale-105 transition-transform" {...(event.imageHint && { 'data-ai-hint': event.imageHint })}/>
                                                 </div>
                                                 <CardHeader>
                                                     <CardTitle className="text-lg">{event.title}</CardTitle>

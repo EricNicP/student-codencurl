@@ -195,7 +195,7 @@ export default function DashboardPage() {
                                 <Link key={event.id} href={`/events/${event.id}`}>
                                     <Card className="overflow-hidden h-full group bg-card hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                                         <div className="relative w-full h-24">
-                                            <Image src={event.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='} alt={event.title} layout="fill" objectFit="cover" className="group-hover:scale-105 transition-transform" />
+                                            <Image src={event.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='} alt={event.title} layout="fill" objectFit="cover" className="group-hover:scale-105 transition-transform" {...(event.imageHint && { 'data-ai-hint': event.imageHint })} />
                                         </div>
                                         <CardHeader>
                                             <CardTitle className="text-base line-clamp-2">{event.title}</CardTitle>
@@ -304,5 +304,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
