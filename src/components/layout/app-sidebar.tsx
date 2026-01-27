@@ -34,7 +34,7 @@ export function AppSidebar() {
   return (
     <Sidebar>
       <SidebarHeader>
-        <Link href="/dashboard" className="flex items-center justify-center bg-yellow-300 border-2 border-black rounded-md px-3 py-1 text-black">
+        <Link href="/dashboard" className="flex items-center justify-center bg-blue-500 border-2 border-black rounded-md px-3 py-1 text-white">
             <BookUser className="h-6 w-6" />
             <span className="ml-2 text-xl font-bold font-headline">{t('achievo')}</span>
         </Link>

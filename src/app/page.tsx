@@ -15,9 +15,9 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <header className="px-4 lg:px-6 h-16 flex items-center container mx-auto">
-        <Link href="/" className="flex items-center justify-center bg-yellow-300 border-2 border-black rounded-md px-3 py-1">
-          <BookUser className="h-6 w-6 text-black" />
-          <span className="ml-2 text-xl font-bold font-headline text-black">Achievo</span>
+        <Link href="/" className="flex items-center justify-center bg-blue-500 border-2 border-black rounded-md px-3 py-1">
+          <BookUser className="h-6 w-6 text-white" />
+          <span className="ml-2 text-xl font-bold font-headline text-white">Achievo</span>
         </Link>
         <nav className="ml-auto flex gap-2 sm:gap-4">
           <Button variant="ghost" asChild>

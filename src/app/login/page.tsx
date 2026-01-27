@@ -69,9 +69,9 @@ export default function LoginPage() {
   return (
     <div className="flex flex-col min-h-screen">
       <header className="px-4 lg:px-6 h-16 flex items-center border-b bg-background z-10 sticky top-0">
-        <Link href="/" className="flex items-center justify-center bg-yellow-300 border-2 border-black rounded-md px-3 py-1">
-          <BookUser className="h-6 w-6 text-black" />
-          <span className="ml-2 text-xl font-bold font-headline text-black">Achievo</span>
+        <Link href="/" className="flex items-center justify-center bg-blue-500 border-2 border-black rounded-md px-3 py-1">
+          <BookUser className="h-6 w-6 text-white" />
+          <span className="ml-2 text-xl font-bold font-headline text-white">Achievo</span>
         </Link>
         <nav className="ml-auto flex gap-2 sm:gap-4">
           <Button variant="outline" asChild>
@@ -85,7 +85,7 @@ export default function LoginPage() {
         <div className="w-full lg:grid lg:grid-cols-2 bg-blue-950 h-full">
           <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
             <div className="mx-auto w-full max-w-md">
-              <Card className="border-2 border-black ring-2 ring-offset-4 ring-primary/60 ring-offset-blue-950">
+              <Card className="border-2 border-black ring-2 ring-offset-4 ring-blue-500/60 ring-offset-blue-950">
                 <CardHeader className="text-center space-y-2">
                   <GraduationCap className="mx-auto h-12 w-12 text-primary" />
                   <CardTitle className="text-3xl font-bold font-headline">{t('welcome_back')}</CardTitle>
