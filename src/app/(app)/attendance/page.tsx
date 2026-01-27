@@ -7,7 +7,7 @@ import { onValue, ref } from "firebase/database"
 import React, { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ClipboardCheck, Loader2, Sparkles } from "lucide-react"
+import { ClipboardCheck, Loader2, Sparkles, BookOpen } from "lucide-react"
 import { Progress } from "@/components/ui/progress"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -18,6 +18,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useToast } from "@/hooks/use-toast"
 import { predictAttendance, AttendancePredictorOutput } from "@/ai/flows/attendance-predictor-flow"
 import { useLanguage } from "@/contexts/LanguageContext"
+import { Badge } from "@/components/ui/badge"
 
 const monthOrder = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -26,6 +27,36 @@ type GroupedAttendance = {
     [month: string]: Attendance[]
   }
 }
+
+const staticCourseTopics: Record<string, { name: string; status: 'Completed' | 'In Progress' | 'Not Started' }[]> = {
+  'Data Structures': [
+    { name: 'Arrays and Strings', status: 'Completed' },
+    { name: 'Linked Lists', status: 'Completed' },
+    { name: 'Stacks and Queues', status: 'In Progress' },
+    { name: 'Trees and Graphs', status: 'Not Started' },
+    { name: 'Hash Tables', status: 'In Progress' },
+  ],
+  'Algorithms': [
+    { name: 'Sorting Algorithms', status: 'Completed' },
+    { name: 'Searching Algorithms', status: 'In Progress' },
+    { name: 'Dynamic Programming', status: 'Not Started' },
+    { name: 'Greedy Algorithms', status: 'Not Started' },
+  ],
+  'Web Development': [
+    { name: 'HTML & CSS', status: 'Completed' },
+    { name: 'JavaScript Fundamentals', status: 'Completed' },
+    { name: 'React Basics', status: 'Completed' },
+    { name: 'State Management', status: 'In Progress' },
+    { name: 'Next.js and Routing', status: 'Not Started' },
+  ],
+  'Cloud Computing': [
+    { name: 'Introduction to Cloud', status: 'Completed' },
+    { name: 'Compute Services (VMs, Containers)', status: 'In Progress' },
+    { name: 'Storage Solutions', status: 'In Progress' },
+    { name: 'Networking in the Cloud', status: 'Not Started' },
+    { name: 'Serverless Architecture', status: 'Not Started' },
+  ],
+};
 
 export default function AttendancePage() {
   const { user } = useAuth();
@@ -39,6 +70,8 @@ export default function AttendancePage() {
   const [isPredictionDialogOpen, setIsPredictionDialogOpen] = useState(false);
   const [selectedCourseForPrediction, setSelectedCourseForPrediction] = useState<string | null>(null);
 
+  const [isTopicsDialogOpen, setIsTopicsDialogOpen] = useState(false);
+  const [selectedCourseForTopics, setSelectedCourseForTopics] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user?.uid) {
@@ -88,8 +121,12 @@ export default function AttendancePage() {
     } finally {
         setIsPredicting(false);
     }
-}
+  }
 
+  const handleCourseClick = (courseName: string) => {
+    setSelectedCourseForTopics(courseName);
+    setIsTopicsDialogOpen(true);
+  }
 
   const overallAttendance = rawRecords.length > 0
     ? Math.round(rawRecords.reduce((acc, r) => acc + r.percentage, 0) / rawRecords.length)
@@ -192,7 +229,11 @@ export default function AttendancePage() {
                                             <TableBody>
                                                 {monthRecords.map(record => (
                                                 <TableRow key={record.id}>
-                                                    <TableCell className="font-medium">{record.course}</TableCell>
+                                                    <TableCell className="font-medium">
+                                                      <Button variant="link" className="p-0 font-medium h-auto" onClick={() => handleCourseClick(record.course)}>
+                                                        {record.course}
+                                                      </Button>
+                                                    </TableCell>
                                                     <TableCell>{record.present}</TableCell>
                                                     <TableCell>{record.total}</TableCell>
                                                     <TableCell className="text-right">
@@ -270,6 +311,53 @@ export default function AttendancePage() {
                         </div>
                     </div>
                 )}
+            </DialogContent>
+        </Dialog>
+        <Dialog open={isTopicsDialogOpen} onOpenChange={setIsTopicsDialogOpen}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2">
+                        <BookOpen className="text-primary" />
+                        {t('topic_completion_status_for', { course: selectedCourseForTopics || '' })}
+                    </DialogTitle>
+                    <DialogDescription>
+                        {t('topic_completion_status_desc', { course: selectedCourseForTopics || '' })}
+                    </DialogDescription>
+                </DialogHeader>
+                {(() => {
+                const topics = selectedCourseForTopics ? (staticCourseTopics[selectedCourseForTopics] || []) : [];
+                if (topics.length > 0) {
+                    return (
+                    <div className="py-4 max-h-[60vh] overflow-y-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>{t('topic')}</TableHead>
+                                    <TableHead className="text-right">{t('status')}</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {topics.map((topic, index) => (
+                                    <TableRow key={index}>
+                                        <TableCell>{topic.name}</TableCell>
+                                        <TableCell className="text-right">
+                                            <Badge variant={
+                                                topic.status === 'Completed' ? 'success' :
+                                                topic.status === 'In Progress' ? 'default' : 'secondary'
+                                            }>
+                                                {t(`status_${topic.status.toLowerCase().replace(/ /g, '_')}`)}
+                                            </Badge>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </div>
+                    )
+                } else {
+                    return <p className="py-4 text-muted-foreground">{t('no_topics_for_course')}</p>
+                }
+                })()}
             </DialogContent>
         </Dialog>
     </div>

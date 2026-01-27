@@ -1,5 +1,4 @@
 
-
 {
   "welcome_back": "पुन्हा स्वागत आहे",
   "login_description": "आपल्या खात्यात प्रवेश करण्यासाठी आपले क्रेडेन्शियल प्रविष्ट करा",
@@ -240,8 +239,12 @@
   "toast_portfolio_gen_failed_title": "पोर्टफोलिओ तयार करण्यात अयशस्वी",
   "toast_portfolio_gen_failed_desc": "यावेळी तुमचा पोर्टफोलिओ तयार करता आला नाही.",
   "your_portfolio": "तुमचा पोर्टफोलिओ",
-  "your_portfolio_desc": "हा तुमचा सेव्ह केलेला पोर्टफोलिओ आहे. तुम्ही तो HTML फाइल म्हणून डाउनलोड करू शकता."
+  "your_portfolio_desc": "हा तुमचा सेव्ह केलेला पोर्टफोलिओ आहे. तुम्ही तो HTML फाइल म्हणून डाउनलोड करू शकता.",
+  "topic_completion_status_for": "{{course}} साठी विषय पूर्णता स्थिती",
+  "topic_completion_status_desc": "या कोर्ससाठी तुमच्या प्रगतीचा तपशील येथे आहे.",
+  "topic": "विषय",
+  "status_completed": "पूर्ण",
+  "status_in_progress": "प्रगतीपथावर",
+  "status_not_started": "सुरू नाही",
+  "no_topics_for_course": "या कोर्ससाठी अद्याप कोणतेही विषय सेट केलेले नाहीत."
 }
-
-
-

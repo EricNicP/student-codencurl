@@ -1,5 +1,4 @@
 
-
 {
   "welcome_back": "Welcome Back",
   "login_description": "Enter your credentials to access your account",
@@ -240,8 +239,12 @@
   "toast_portfolio_gen_failed_title": "Portfolio Generation Failed",
   "toast_portfolio_gen_failed_desc": "Could not generate your portfolio at this time.",
   "your_portfolio": "Your Portfolio",
-  "your_portfolio_desc": "This is your saved portfolio. You can download it as an HTML file."
+  "your_portfolio_desc": "This is your saved portfolio. You can download it as an HTML file.",
+  "topic_completion_status_for": "Topic Completion Status for {{course}}",
+  "topic_completion_status_desc": "Here's a breakdown of your progress for this course.",
+  "topic": "Topic",
+  "status_completed": "Completed",
+  "status_in_progress": "In Progress",
+  "status_not_started": "Not Started",
+  "no_topics_for_course": "No topics have been set up for this course yet."
 }
-
-
-
