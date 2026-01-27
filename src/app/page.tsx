@@ -23,7 +23,7 @@ export default function Home() {
           <Button variant="ghost" asChild>
             <Link href="/login">Log In</Link>
           </Button>
-          <Button asChild className="bg-sky-500 hover:bg-sky-600">
+          <Button asChild variant="sky">
             <Link href="/signup">Sign Up</Link>
           </Button>
         </nav>
@@ -42,7 +42,7 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Button asChild size="lg" className="bg-sky-500 hover:bg-sky-600">
+                  <Button asChild size="lg" variant="sky">
                     <Link href="/signup">
                       Get Started
                       <ArrowRight className="ml-2 h-4 w-4" />
