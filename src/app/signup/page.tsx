@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const formSchema = z.object({
   fullName: z.string().min(2, { message: 'Full name must be at least 2 characters.' }),
@@ -22,7 +24,10 @@ const formSchema = z.object({
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   phone: z.string().min(10, { message: 'Please enter a valid phone number.' }),
   interests: z.string().min(1, { message: 'Please list at least one interest.' }),
+  branch: z.string({ required_error: 'Please select your branch.' }),
 });
+
+const branches = ['Computer', 'Mechanical', 'Electrical', 'Civil', 'Electronics'];
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -51,6 +56,7 @@ export default function SignUpPage() {
         email: values.email,
         phone: values.phone,
         interests: interestsArray,
+        branch: values.branch,
       });
 
       toast({
@@ -117,6 +123,28 @@ export default function SignUpPage() {
                     <FormControl>
                       <Input type="password" placeholder="••••••••" {...field} />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="branch"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('branch')}</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder={t('select_branch_placeholder')} />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {branches.map((branch) => (
+                          <SelectItem key={branch} value={branch}>{branch}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}

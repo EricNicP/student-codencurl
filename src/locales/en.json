@@ -58,9 +58,9 @@
   "delete": "Delete",
   "cancel": "Cancel",
   "attendance_records": "Attendance Records",
-  "attendance_records_desc": "Your overall attendance and a course-wise monthly breakdown.",
+  "attendance_records_desc": "Your attendance, organized by semester.",
   "overall_attendance": "Overall Attendance",
-  "overall_attendance_desc": "This is the average attendance across all your courses and months.",
+  "overall_attendance_desc": "This is the average attendance for the selected semester.",
   "course": "Course",
   "attended": "Attended",
   "total": "Total",
@@ -246,5 +246,11 @@
   "status_completed": "Completed",
   "status_in_progress": "In Progress",
   "status_not_started": "Not Started",
-  "no_topics_for_course": "No topics have been set up for this course yet."
+  "no_topics_for_course": "No topics have been set up for this course yet.",
+  "branch": "Branch",
+  "select_branch_placeholder": "Select your branch",
+  "access_denied_branch_title": "Access Denied",
+  "access_denied_branch_desc": "Only students from the Computer branch are allowed to log in.",
+  "semester_selection": "Select a Semester",
+  "no_attendance_for_semester_desc": "No attendance records found for Semester {{semester}}."
 }

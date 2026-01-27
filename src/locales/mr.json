@@ -58,9 +58,9 @@
   "delete": "हटवा",
   "cancel": "रद्द करा",
   "attendance_records": "उपस्थिती रेकॉर्ड",
-  "attendance_records_desc": "आपली एकूण उपस्थिती आणि कोर्सनुसार मासिक ब्रेकडाउन.",
+  "attendance_records_desc": "तुमची उपस्थिती, सत्रानुसार आयोजित.",
   "overall_attendance": "एकूण उपस्थिती",
-  "overall_attendance_desc": "ही आपल्या सर्व कोर्स आणि महिन्यांमधील सरासरी उपस्थिती आहे.",
+  "overall_attendance_desc": "ही निवडलेल्या सत्रासाठी सरासरी उपस्थिती आहे.",
   "course": "कोर्स",
   "attended": "उपस्थित",
   "total": "एकूण",
@@ -246,5 +246,11 @@
   "status_completed": "पूर्ण",
   "status_in_progress": "प्रगतीपथावर",
   "status_not_started": "सुरू नाही",
-  "no_topics_for_course": "या कोर्ससाठी अद्याप कोणतेही विषय सेट केलेले नाहीत."
+  "no_topics_for_course": "या कोर्ससाठी अद्याप कोणतेही विषय सेट केलेले नाहीत.",
+  "branch": "शाखा",
+  "select_branch_placeholder": "आपली शाखा निवडा",
+  "access_denied_branch_title": "प्रवेश नाकारला",
+  "access_denied_branch_desc": "फक्त संगणक शाखेच्या विद्यार्थ्यांना लॉग इन करण्याची परवानगी आहे.",
+  "semester_selection": "एक सत्र निवडा",
+  "no_attendance_for_semester_desc": "सत्र {{semester}} साठी कोणतेही उपस्थिती रेकॉर्ड आढळले नाहीत."
 }

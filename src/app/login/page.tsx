@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from '@/components/ui/button';
@@ -5,15 +6,16 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { auth } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { BookUser } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { ref, get } from 'firebase/database';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -35,7 +37,33 @@ export default function LoginPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
+
+      const userProfileRef = ref(db, `users/${user.uid}`);
+      const snapshot = await get(userProfileRef);
+
+      if (snapshot.exists()) {
+        const profile = snapshot.val();
+        if (profile.branch !== 'Computer') {
+          await signOut(auth);
+          toast({
+            variant: 'destructive',
+            title: t('access_denied_branch_title'),
+            description: t('access_denied_branch_desc'),
+          });
+          return;
+        }
+      } else {
+        await signOut(auth);
+        toast({
+            variant: "destructive",
+            title: t('profile_not_found'),
+            description: t('profile_not_found_desc'),
+        });
+        return;
+      }
+
       toast({
         title: t('toast_success_title'),
         description: t('toast_login_success_desc'),

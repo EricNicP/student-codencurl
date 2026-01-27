@@ -1,17 +1,16 @@
+
 "use client"
 
 import { useAuth } from "@/contexts/AuthContext"
 import { db } from "@/lib/firebase"
 import { Attendance } from "@/lib/types"
 import { onValue, ref } from "firebase/database"
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useState, useMemo } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ClipboardCheck, Loader2, Sparkles, BookOpen } from "lucide-react"
 import { Progress } from "@/components/ui/progress"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
@@ -19,43 +18,57 @@ import { useToast } from "@/hooks/use-toast"
 import { predictAttendance, AttendancePredictorOutput } from "@/ai/flows/attendance-predictor-flow"
 import { useLanguage } from "@/contexts/LanguageContext"
 import { Badge } from "@/components/ui/badge"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
-const monthOrder = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-type GroupedAttendance = {
-  [year: number]: {
-    [month: string]: Attendance[]
+const computerSubjectsBySemester: Record<string, Record<string, { name: string; status: 'Completed' | 'In Progress' | 'Not Started' }[]>> = {
+  '1': {
+    'Engineering Mathematics - I': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }, { name: 'Topic 3', status: 'Not Started' }],
+    'Engineering Physics': [{ name: 'Topic A', status: 'Completed' }, { name: 'Topic B', status: 'Completed' }, { name: 'Topic C', status: 'In Progress' }],
+    'Basic Electrical Engineering': [{ name: 'Topic X', status: 'Completed' }, { name: 'Topic Y', status: 'Not Started' }, { name: 'Topic Z', status: 'Not Started' }],
+    'Programming for Problem Solving': [{ name: 'Topic P', status: 'Completed' }, { name: 'Topic Q', status: 'In Progress' }, { name: 'Topic R', status: 'In Progress' }],
+  },
+  '2': {
+    'Engineering Mathematics - II': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }, { name: 'Topic 3', status: 'Not Started' }],
+    'Engineering Chemistry': [{ name: 'Topic A', status: 'Completed' }, { name: 'Topic B', status: 'Completed' }, { name: 'Topic C', status: 'In Progress' }],
+    'Engineering Mechanics': [{ name: 'Topic X', status: 'Completed' }, { name: 'Topic Y', status: 'Not Started' }, { name: 'Topic Z', status: 'Not Started' }],
+    'Python Programming': [{ name: 'Topic P', status: 'Completed' }, { name: 'Topic Q', status: 'In Progress' }, { name: 'Topic R', status: 'In Progress' }],
+  },
+  '3': {
+    'Data Structures': [{ name: 'Arrays', status: 'Completed' }, { name: 'Linked Lists', status: 'In Progress' }, { name: 'Stacks', status: 'Not Started' }],
+    'Algorithms': [{ name: 'Sorting', status: 'Completed' }, { name: 'Searching', status: 'Completed' }, { name: 'Graph Traversal', status: 'In Progress' }],
+    'Digital Logic Design': [{ name: 'Boolean Algebra', status: 'Completed' }, { name: 'Combinational Circuits', status: 'Not Started' }, { name: 'Sequential Circuits', status: 'Not Started' }],
+    'Object Oriented Programming': [{ name: 'Classes & Objects', status: 'Completed' }, { name: 'Inheritance', status: 'In Progress' }, { name: 'Polymorphism', status: 'In Progress' }],
+  },
+  '4': {
+      'Operating Systems': [{ name: 'Processes & Threads', status: 'Completed' }, { name: 'Memory Management', status: 'In Progress' }, { name: 'File Systems', status: 'Not Started' }],
+      'Database Management Systems': [{ name: 'SQL', status: 'Completed' }, { name: 'Normalization', status: 'Completed' }, { name: 'Transactions', status: 'In Progress' }],
+      'Computer Networks': [{ name: 'OSI Model', status: 'Completed' }, { name: 'TCP/IP', status: 'Not Started' }, { name: 'Routing', status: 'Not Started' }],
+      'Software Engineering': [{ name: 'SDLC', status: 'Completed' }, { name: 'Agile Methods', status: 'In Progress' }, { name: 'UML', status: 'In Progress' }],
+  },
+  '5': {
+      'Theory of Computation': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }, { name: 'Topic 3', status: 'Not Started' }],
+      'Compiler Design': [{ name: 'Topic A', status: 'Completed' }, { name: 'Topic B', status: 'Completed' }, { name: 'Topic C', status: 'In Progress' }],
+      'Web Development': [{ name: 'HTML & CSS', status: 'Completed' }, { name: 'JavaScript', status: 'Completed' }, { name: 'React', status: 'In Progress' }],
+      'Artificial Intelligence': [{ name: 'Search Algorithms', status: 'Completed' }, { name: 'Logic', status: 'In Progress' }, { name: 'Planning', status: 'In Progress' }],
+  },
+  '6': {
+      'Machine Learning': [{ name: 'Supervised Learning', status: 'Completed' }, { name: 'Unsupervised Learning', status: 'In Progress' }, { name: 'Reinforcement Learning', status: 'Not Started' }],
+      'Cloud Computing': [{ name: 'IaaS, PaaS, SaaS', status: 'Completed' }, { name: 'Virtualization', status: 'Completed' }, { name: 'Containers', status: 'In Progress' }],
+      'Cryptography and Network Security': [{ name: 'Symmetric Ciphers', status: 'Completed' }, { name: 'Asymmetric Ciphers', status: 'Not Started' }, { name: 'Digital Signatures', status: 'Not Started' }],
+      'Data Science': [{ name: 'Data Wrangling', status: 'Completed' }, { name: 'EDA', status: 'In Progress' }, { name: 'Modeling', status: 'In Progress' }],
+  },
+  '7': {
+      'Big Data Analytics': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }, { name: 'Topic 3', status: 'Not Started' }],
+      'Internet of Things': [{ name: 'Topic A', status: 'Completed' }, { name: 'Topic B', status: 'Completed' }, { name: 'Topic C', status: 'In Progress' }],
+      'Mobile Application Development': [{ name: 'Topic X', status: 'Completed' }, { name: 'Topic Y', status: 'Not Started' }, { name: 'Topic Z', status: 'Not Started' }],
+      'Project Management': [{ name: 'Topic P', status: 'Completed' }, { name: 'Topic Q', status: 'In Progress' }, { name: 'Topic R', status: 'In Progress' }],
+  },
+  '8': {
+      'Cyber Security': [{ name: 'Topic 1', status: 'Completed' }, { name: 'Topic 2', status: 'In Progress' }, { name: 'Topic 3', status: 'Not Started' }],
+      'Blockchain Technology': [{ name: 'Topic A', status: 'Completed' }, { name: 'Topic B', status: 'Completed' }, { name: 'Topic C', status: 'In Progress' }],
+      'Quantum Computing': [{ name: 'Topic X', status: 'Completed' }, { name: 'Topic Y', status: 'Not Started' }, { name: 'Topic Z', status: 'Not Started' }],
+      'Final Year Project': [{ name: 'Topic P', status: 'Completed' }, { name: 'Topic Q', status: 'In Progress' }, { name: 'Topic R', status: 'In Progress' }],
   }
-}
-
-const staticCourseTopics: Record<string, { name: string; status: 'Completed' | 'In Progress' | 'Not Started' }[]> = {
-  'Data Structures': [
-    { name: 'Arrays and Strings', status: 'Completed' },
-    { name: 'Linked Lists', status: 'Completed' },
-    { name: 'Stacks and Queues', status: 'In Progress' },
-    { name: 'Trees and Graphs', status: 'Not Started' },
-    { name: 'Hash Tables', status: 'In Progress' },
-  ],
-  'Algorithms': [
-    { name: 'Sorting Algorithms', status: 'Completed' },
-    { name: 'Searching Algorithms', status: 'In Progress' },
-    { name: 'Dynamic Programming', status: 'Not Started' },
-    { name: 'Greedy Algorithms', status: 'Not Started' },
-  ],
-  'Web Development': [
-    { name: 'HTML & CSS', status: 'Completed' },
-    { name: 'JavaScript Fundamentals', status: 'Completed' },
-    { name: 'React Basics', status: 'Completed' },
-    { name: 'State Management', status: 'In Progress' },
-    { name: 'Next.js and Routing', status: 'Not Started' },
-  ],
-  'Cloud Computing': [
-    { name: 'Introduction to Cloud', status: 'Completed' },
-    { name: 'Compute Services (VMs, Containers)', status: 'In Progress' },
-    { name: 'Storage Solutions', status: 'In Progress' },
-    { name: 'Networking in the Cloud', status: 'Not Started' },
-    { name: 'Serverless Architecture', status: 'Not Started' },
-  ],
 };
 
 export default function AttendancePage() {
@@ -64,6 +77,7 @@ export default function AttendancePage() {
   const { t } = useLanguage();
   const [rawRecords, setRawRecords] = useState<Attendance[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedSemester, setSelectedSemester] = useState('1');
 
   const [prediction, setPrediction] = useState<AttendancePredictorOutput | null>(null);
   const [isPredicting, setIsPredicting] = useState(false);
@@ -128,24 +142,13 @@ export default function AttendancePage() {
     setIsTopicsDialogOpen(true);
   }
 
-  const overallAttendance = rawRecords.length > 0
-    ? Math.round(rawRecords.reduce((acc, r) => acc + r.percentage, 0) / rawRecords.length)
+  const semesterRecords = useMemo(() => {
+    return rawRecords.filter(r => r.semester === Number(selectedSemester));
+  }, [rawRecords, selectedSemester]);
+
+  const overallAttendance = semesterRecords.length > 0
+    ? Math.round(semesterRecords.reduce((acc, r) => acc + r.percentage, 0) / semesterRecords.length)
     : 0;
-
-  const groupedData: GroupedAttendance = rawRecords.reduce((acc, record) => {
-    const { year, month } = record;
-    if (!acc[year]) {
-      acc[year] = {};
-    }
-    if (!acc[year][month]) {
-      acc[year][month] = [];
-    }
-    acc[year][month].push(record);
-    return acc;
-  }, {} as GroupedAttendance);
-
-  const years = Object.keys(groupedData).sort((a,b) => Number(b) - Number(a));
-
 
   if (loading) {
     return (
@@ -156,13 +159,9 @@ export default function AttendancePage() {
             <Skeleton className="w-1/3 h-5 mt-2" />
           </CardHeader>
           <CardContent className="space-y-4">
+             <Skeleton className="w-full h-10" />
              <Skeleton className="w-full h-24" />
-             <div className="border-b">
-                <Skeleton className="w-48 h-10" />
-             </div>
-             <Skeleton className="w-full h-12 mt-6" />
-             <Skeleton className="w-full h-12" />
-             <Skeleton className="w-full h-12" />
+             <Skeleton className="w-full h-48 mt-6" />
           </CardContent>
         </Card>
       </div>
@@ -170,7 +169,7 @@ export default function AttendancePage() {
   }
 
   return (
-    <div className="container mx-auto">
+    <div className="container mx-auto space-y-6">
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl font-headline flex items-center gap-2">
@@ -179,116 +178,103 @@ export default function AttendancePage() {
           </CardTitle>
           <CardDescription>{t('attendance_records_desc')}</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          {rawRecords.length > 0 ? (
-            <>
-              <Card className="bg-primary/10">
-                <CardHeader>
-                  <CardTitle className="text-lg text-primary">{t('overall_attendance')}</CardTitle>
-                </CardHeader>
-                <CardContent>
+        <CardContent>
+            <div className="max-w-xs">
+                <Select value={selectedSemester} onValueChange={setSelectedSemester}>
+                    <SelectTrigger>
+                        <SelectValue placeholder={t('semester_selection')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {Array.from({ length: 8 }, (_, i) => i + 1).map(sem => (
+                            <SelectItem key={sem} value={String(sem)}>
+                                {t('semester')} {sem}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
+        </CardContent>
+      </Card>
+      
+      {semesterRecords.length > 0 ? (
+        <Card>
+            <CardHeader>
+                <CardTitle className="text-lg text-primary">{t('overall_attendance')} - {t('semester')} {selectedSemester}</CardTitle>
+                <CardContent className="pt-4 px-0">
                     <div className="flex items-center gap-4">
                         <p className="text-4xl font-bold text-primary">{overallAttendance}%</p>
                         <Progress value={overallAttendance} className="w-full" />
                     </div>
                      <p className="text-xs text-muted-foreground mt-2">{t('overall_attendance_desc')}</p>
                 </CardContent>
-              </Card>
-              
-              <Tabs defaultValue={years[0]} className="w-full">
-                <TabsList>
-                    {years.map(year => (
-                        <TabsTrigger key={year} value={year}>{year}</TabsTrigger>
-                    ))}
-                </TabsList>
-
-                {years.map(year => (
-                    <TabsContent key={year} value={year}>
-                        <Accordion type="single" collapsible className="w-full">
-                           {Object.keys(groupedData[Number(year)]).sort((a,b) => monthOrder.indexOf(b) - monthOrder.indexOf(a)).map(month => {
-                                const monthRecords = groupedData[Number(year)][month];
-                                const monthAverage = Math.round(monthRecords.reduce((acc, r) => acc + r.percentage, 0) / monthRecords.length);
-                                return (
-                                <AccordionItem key={month} value={month}>
-                                    <AccordionTrigger>
-                                        <div className="flex justify-between w-full pr-4">
-                                            <span>{month}</span>
-                                            <span className="text-muted-foreground">{monthAverage}% Avg</span>
-                                        </div>
-                                    </AccordionTrigger>
-                                    <AccordionContent>
-                                        <Table>
-                                            <TableHeader>
-                                                <TableRow>
-                                                    <TableHead className="w-[40%]">{t('course')}</TableHead>
-                                                    <TableHead>{t('attended')}</TableHead>
-                                                    <TableHead>{t('total')}</TableHead>
-                                                    <TableHead className="w-[30%] text-right">{t('attendance')}</TableHead>
-                                                </TableRow>
-                                            </TableHeader>
-                                            <TableBody>
-                                                {monthRecords.map(record => (
-                                                <TableRow key={record.id}>
-                                                    <TableCell className="font-medium">
-                                                      <Button variant="link" className="p-0 font-medium h-auto" onClick={() => handleCourseClick(record.course)}>
-                                                        {record.course}
-                                                      </Button>
-                                                    </TableCell>
-                                                    <TableCell>{record.present}</TableCell>
-                                                    <TableCell>{record.total}</TableCell>
-                                                    <TableCell className="text-right">
-                                                        <div className="flex items-center justify-end gap-2">
-                                                            <span className="font-semibold">{record.percentage}%</span>
-                                                            <Progress value={record.percentage} className="h-2 w-20" />
-                                                             {record.percentage < 75 && (
-                                                                <TooltipProvider>
-                                                                    <Tooltip>
-                                                                        <TooltipTrigger asChild>
-                                                                            <Button
-                                                                                variant="ghost"
-                                                                                size="icon"
-                                                                                onClick={() => handleGetPrediction(record)}
-                                                                                disabled={isPredicting && selectedCourseForPrediction === record.course}
-                                                                            >
-                                                                                {isPredicting && selectedCourseForPrediction === record.course ? (
-                                                                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                                                                ) : (
-                                                                                    <Sparkles className="w-4 h-4 text-primary" />
-                                                                                )}
-                                                                            </Button>
-                                                                        </TooltipTrigger>
-                                                                        <TooltipContent>
-                                                                            <p>{t('get_ai_advice')}</p>
-                                                                        </TooltipContent>
-                                                                    </Tooltip>
-                                                                </TooltipProvider>
-                                                            )}
-                                                        </div>
-                                                    </TableCell>
-                                                </TableRow>
-                                                ))}
-                                            </TableBody>
-                                        </Table>
-                                    </AccordionContent>
-                                </AccordionItem>
-                                )
-                           })}
-                        </Accordion>
-                    </TabsContent>
-                ))}
-              </Tabs>
-            </>
-          ) : (
-            <div className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed rounded-lg">
+            </CardHeader>
+            <CardContent>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead className="w-[40%]">{t('course')}</TableHead>
+                            <TableHead>{t('attended')}</TableHead>
+                            <TableHead>{t('total')}</TableHead>
+                            <TableHead className="w-[30%] text-right">{t('attendance')}</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {semesterRecords.map(record => (
+                        <TableRow key={record.id}>
+                            <TableCell className="font-medium">
+                              <Button variant="link" className="p-0 font-medium h-auto" onClick={() => handleCourseClick(record.course)}>
+                                {record.course}
+                              </Button>
+                            </TableCell>
+                            <TableCell>{record.present}</TableCell>
+                            <TableCell>{record.total}</TableCell>
+                            <TableCell className="text-right">
+                                <div className="flex items-center justify-end gap-2">
+                                    <span className="font-semibold">{record.percentage}%</span>
+                                    <Progress value={record.percentage} className="h-2 w-20" />
+                                     {record.percentage < 75 && (
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={() => handleGetPrediction(record)}
+                                                        disabled={isPredicting && selectedCourseForPrediction === record.course}
+                                                    >
+                                                        {isPredicting && selectedCourseForPrediction === record.course ? (
+                                                            <Loader2 className="w-4 h-4 animate-spin" />
+                                                        ) : (
+                                                            <Sparkles className="w-4 h-4 text-primary" />
+                                                        )}
+                                                    </Button>
+                                                </TooltipTrigger>
+                                                <TooltipContent>
+                                                    <p>{t('get_ai_advice')}</p>
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
+                                    )}
+                                </div>
+                            </TableCell>
+                        </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
+      ) : (
+        <Card>
+            <CardContent className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed rounded-lg">
                 <ClipboardCheck className="w-16 h-16 text-muted-foreground" />
                 <h3 className="mt-4 text-lg font-semibold">{t('no_attendance_records')}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">
-                    {t('no_attendance_records_desc')}
+                    {t('no_attendance_for_semester_desc', { semester: selectedSemester })}
                 </p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            </CardContent>
+        </Card>
+      )}
+
       <Dialog open={isPredictionDialogOpen} onOpenChange={setIsPredictionDialogOpen}>
             <DialogContent>
                 <DialogHeader>
@@ -325,7 +311,7 @@ export default function AttendancePage() {
                     </DialogDescription>
                 </DialogHeader>
                 {(() => {
-                const topics = selectedCourseForTopics ? (staticCourseTopics[selectedCourseForTopics] || []) : [];
+                const topics = selectedCourseForTopics ? (computerSubjectsBySemester[selectedSemester]?.[selectedCourseForTopics] || []) : [];
                 if (topics.length > 0) {
                     return (
                     <div className="py-4 max-h-[60vh] overflow-y-auto">

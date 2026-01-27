@@ -1,8 +1,21 @@
+
 import { ref, set } from "firebase/database";
 import { db } from "./firebase";
 
 // A small, transparent 1x1px png image as a Base64 string
 const placeholderImage = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+
+const allComputerSubjects: { [key: number]: string[] } = {
+  1: ['Engineering Mathematics - I', 'Engineering Physics', 'Basic Electrical Engineering', 'Programming for Problem Solving'],
+  2: ['Engineering Mathematics - II', 'Engineering Chemistry', 'Engineering Mechanics', 'Python Programming'],
+  3: ['Data Structures', 'Algorithms', 'Digital Logic Design', 'Object Oriented Programming'],
+  4: ['Operating Systems', 'Database Management Systems', 'Computer Networks', 'Software Engineering'],
+  5: ['Theory of Computation', 'Compiler Design', 'Web Development', 'Artificial Intelligence'],
+  6: ['Machine Learning', 'Cloud Computing', 'Cryptography and Network Security', 'Data Science'],
+  7: ['Big Data Analytics', 'Internet of Things', 'Mobile Application Development', 'Project Management'],
+  8: ['Cyber Security', 'Blockchain Technology', 'Quantum Computing', 'Final Year Project'],
+};
+
 
 const sampleEvents = {
     'event-1': {
@@ -61,33 +74,34 @@ const sampleGpaData = {
 };
 
 export async function seedDatabase(uid: string) {
-    const fixedSubjects = ['Data Structures', 'Algorithms', 'Web Development', 'Cloud Computing'];
     const sampleAttendanceData: { [key: string]: any } = {};
     const currentYear = new Date().getFullYear();
-    const previousYear = currentYear - 1;
-    const years = [previousYear, currentYear];
     const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
     let recordId = 1;
-    years.forEach(year => {
-        const monthLimit = year === currentYear ? new Date().getMonth() : 11;
-        for (let i = 0; i <= monthLimit; i++) {
-            const month = months[i];
-            fixedSubjects.forEach(subject => {
-                const total = 20; // Mock total classes in a month
-                const present = Math.floor(Math.random() * 8) + 13; // Randomly present between 13 and 20
+    for (const sem in allComputerSubjects) {
+        if (Object.prototype.hasOwnProperty.call(allComputerSubjects, sem)) {
+            const semester = Number(sem);
+            const subjects = allComputerSubjects[semester];
+
+            subjects.forEach(subject => {
+                const total = 20;
+                const present = Math.floor(Math.random() * 8) + 13;
                 const percentage = Math.round((present / total) * 100);
+                
                 sampleAttendanceData[`att-${recordId++}`] = {
                     course: subject,
-                    year: year,
-                    month: month,
+                    year: currentYear - Math.floor((8 - semester) / 2),
+                    month: months[Math.floor(Math.random() * months.length)],
                     present: present,
                     total: total,
                     percentage: percentage,
+                    semester: semester,
                 };
             });
         }
-    });
+    }
+
 
     const today = new Date();
     const examDatePanic = new Date(today);

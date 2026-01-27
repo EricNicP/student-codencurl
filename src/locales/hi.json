@@ -58,9 +58,9 @@
   "delete": "हटाएं",
   "cancel": "रद्द करें",
   "attendance_records": "उपस्थिति रिकॉर्ड",
-  "attendance_records_desc": "आपकी समग्र उपस्थिति और एक पाठ्यक्रम-वार मासिक ब्रेकडाउन।",
+  "attendance_records_desc": "आपकी उपस्थिति, सेमेस्टर द्वारा आयोजित।",
   "overall_attendance": "समग्र उपस्थिति",
-  "overall_attendance_desc": "यह आपके सभी पाठ्यक्रमों और महीनों में औसत उपस्थिति है।",
+  "overall_attendance_desc": "यह चयनित सेमेस्टर के लिए औसत उपस्थिति है।",
   "course": "कोर्स",
   "attended": "उपस्थित",
   "total": "कुल",
@@ -246,5 +246,11 @@
   "status_completed": "पूर्ण",
   "status_in_progress": "प्रगति में है",
   "status_not_started": "शुरू नहीं हुआ",
-  "no_topics_for_course": "इस पाठ्यक्रम के लिए अभी तक कोई विषय निर्धारित नहीं किया गया है।"
+  "no_topics_for_course": "इस पाठ्यक्रम के लिए अभी तक कोई विषय निर्धारित नहीं किया गया है।",
+  "branch": "शाखा",
+  "select_branch_placeholder": "अपनी शाखा चुनें",
+  "access_denied_branch_title": "पहुंच अस्वीकृत",
+  "access_denied_branch_desc": "केवल कंप्यूटर शाखा के छात्रों को लॉग इन करने की अनुमति है।",
+  "semester_selection": "एक सेमेस्टर चुनें",
+  "no_attendance_for_semester_desc": "सेमेस्टर {{semester}} के लिए कोई उपस्थिति रिकॉर्ड नहीं मिला।"
 }

@@ -1,11 +1,11 @@
 
-
 export interface UserProfile {
   uid: string;
   fullName: string;
   email: string;
   interests: string[];
   phone: string;
+  branch: string;
 }
 
 export interface ActivityEvent {
@@ -38,6 +38,7 @@ export interface Attendance {
   total: number;
   year: number;
   month: string;
+  semester: number;
 }
 
 export interface UpcomingEvent {
