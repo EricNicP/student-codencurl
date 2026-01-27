@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useMemo } from 'react';
@@ -231,7 +230,7 @@ export default function ExamsPage() {
 
     const filteredExams = useMemo(() => {
         if (!profile) return [];
-        return exams.filter(exam => exam.semester <= profile.semester);
+        return exams.filter(exam => exam.semester === profile.semester);
     }, [exams, profile]);
 
     return (
