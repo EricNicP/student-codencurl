@@ -69,50 +69,56 @@ export default function LoginPage() {
   return (
     <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2">
       <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto w-full max-w-md space-y-6">
-          <div className="space-y-2 text-center">
-            <h1 className="text-3xl font-bold font-headline">{t('welcome_back')}</h1>
-            <p className="text-muted-foreground">{t('login_description')}</p>
-          </div>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('email')}</FormLabel>
-                    <FormControl>
-                      <Input type="email" placeholder="student@example.com" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('password')}</FormLabel>
-                    <FormControl>
-                      <Input type="password" placeholder="••••••••" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? t('logging_in') : t('login')}
-              </Button>
-            </form>
-          </Form>
-          <div className="mt-4 text-center text-sm">
-            {t('dont_have_account')}{' '}
-            <Link href="/signup" className="underline font-medium">
-              {t('signup')}
-            </Link>
-          </div>
+        <div className="mx-auto w-full max-w-md">
+           <Card>
+            <CardHeader className="text-center">
+              <CardTitle className="text-3xl font-bold font-headline">{t('welcome_back')}</CardTitle>
+              <CardDescription>{t('login_description')}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('email')}</FormLabel>
+                        <FormControl>
+                          <Input type="email" placeholder="student@example.com" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('password')}</FormLabel>
+                        <FormControl>
+                          <Input type="password" placeholder="••••••••" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+                    {form.formState.isSubmitting ? t('logging_in') : t('login')}
+                  </Button>
+                </form>
+              </Form>
+            </CardContent>
+            <CardFooter>
+               <div className="text-center text-sm w-full">
+                {t('dont_have_account')}{' '}
+                <Link href="/signup" className="underline font-medium">
+                  {t('signup')}
+                </Link>
+              </div>
+            </CardFooter>
+          </Card>
         </div>
       </div>
       <div className="hidden bg-secondary lg:flex items-center justify-center flex-col text-center p-12">
