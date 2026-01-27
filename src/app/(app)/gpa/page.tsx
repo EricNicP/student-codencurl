@@ -102,7 +102,7 @@ export default function GpaPage() {
         toast({
             variant: "destructive",
             title: t('toast_not_authenticated_title'),
-            description: t('toast_not_authenticated_desc'),
+            description: t('toast_gpa_add_auth_error'),
         });
         return;
     }
@@ -185,7 +185,7 @@ export default function GpaPage() {
 
   return (
     <div className="container mx-auto">
-      <Card>
+      <Card className="border-4 border-black">
         <CardHeader className="flex flex-row items-start justify-between">
           <div>
             <CardTitle className="text-2xl font-headline flex items-center gap-2">
