@@ -34,12 +34,10 @@ export function AppSidebar() {
   return (
     <Sidebar>
       <SidebarHeader>
-        <div className="flex items-center gap-2 p-2">
-            <div className="p-2 rounded-lg text-primary">
-                <BookUser className="w-6 h-6" />
-            </div>
-            <h1 className="text-xl font-bold font-headline">{t('achievo')}</h1>
-        </div>
+        <Link href="/dashboard" className="flex items-center justify-center bg-yellow-300 border-2 border-black rounded-md px-3 py-1 text-black">
+            <BookUser className="h-6 w-6" />
+            <span className="ml-2 text-xl font-bold font-headline">{t('achievo')}</span>
+        </Link>
       </SidebarHeader>
       <SidebarMenu className="p-2">
         {menuItems.map((item, index) => {
