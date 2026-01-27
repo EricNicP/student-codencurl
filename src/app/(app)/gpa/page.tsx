@@ -256,7 +256,7 @@ export default function GpaPage() {
             </CardContent>
           </Card>
           
-          <div>
+          <div className="border-4 border-black rounded-lg p-4">
             <h3 className="text-lg font-semibold mb-4">{t('semester_breakdown')}</h3>
             {gpaRecords.length > 0 ? (
                 <div className="space-y-4">
