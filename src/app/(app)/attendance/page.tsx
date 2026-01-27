@@ -301,7 +301,7 @@ export default function AttendancePage() {
 
   return (
     <div className="container mx-auto space-y-6">
-      <Card>
+      <Card className="bg-pink-100 dark:bg-pink-900/50">
         <CardHeader>
           <CardTitle className="text-2xl font-headline flex items-center gap-2">
             <ClipboardCheck className="w-6 h-6" />
@@ -312,7 +312,7 @@ export default function AttendancePage() {
       </Card>
       
       {semesterRecords.length > 0 ? (
-        <Card>
+        <Card className="border-4 border-gray-400">
             <CardHeader>
                 <CardTitle className="text-lg text-primary">{t('overall_attendance')} - {t('semester')} {profile?.semester}</CardTitle>
                 <CardContent className="pt-4 px-0">
@@ -464,3 +464,5 @@ export default function AttendancePage() {
     </div>
   )
 }
+
+    
