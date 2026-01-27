@@ -190,7 +190,7 @@ export default function DashboardPage() {
                     ) : upcomingEvents.length > 0 ? (
                         upcomingEvents.map(event => (
                             <Link key={event.id} href={`/events/${event.id}`}>
-                                <Card className="overflow-hidden h-full group border-2 border-black bg-blue-100 dark:bg-blue-900 hover:border-primary group-hover:shadow-primary/20 group-hover:shadow-lg group-hover:-translate-y-1 transition-all duration-300">
+                                <Card className="overflow-hidden h-full group border-4 border-black bg-sky-100 dark:bg-sky-900 hover:border-primary group-hover:shadow-primary/20 group-hover:shadow-lg group-hover:-translate-y-1 transition-all duration-300">
                                     <div className="relative w-full h-24">
                                         <Image src={event.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='} alt={event.title} layout="fill" objectFit="cover" className="group-hover:scale-105 transition-transform" />
                                     </div>
@@ -207,7 +207,7 @@ export default function DashboardPage() {
                             </Link>
                         ))
                     ) : (
-                         <Card className="sm:col-span-2 lg:col-span-4 flex flex-col items-center justify-center p-12 text-center border-2 border-black bg-blue-100 dark:bg-blue-900">
+                         <Card className="sm:col-span-2 lg:col-span-4 flex flex-col items-center justify-center p-12 text-center border-4 border-black bg-sky-100 dark:bg-sky-900">
                             <CalendarDays className="w-16 h-16 text-muted-foreground" />
                             <h3 className="mt-4 text-lg font-semibold">{t('no_upcoming_events')}</h3>
                             <p className="mt-2 text-sm text-muted-foreground">{t('no_upcoming_events_desc')}</p>
