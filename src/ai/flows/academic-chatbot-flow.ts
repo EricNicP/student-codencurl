@@ -54,11 +54,7 @@ const prompt = ai.definePrompt({
 
       Conversation History:
       {{#each history}}
-        {{#if (eq role 'user')}}
-          User: {{{content}}}
-        {{else}}
-          Achievo Bot: {{{content}}}
-        {{/if}}
+        {{role}}: {{{content}}}
       {{/each}}
 
       Instructions:
