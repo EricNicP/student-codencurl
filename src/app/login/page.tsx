@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Button } from '@/components/ui/button';
@@ -68,18 +67,13 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-background via-secondary/20 to-background p-4">
-      <Card className="w-full max-w-md border-primary/20 shadow-lg shadow-primary/10">
-        <CardHeader className="text-center">
-          <div className="flex justify-center mb-4">
-              <div className="p-3 border rounded-full bg-primary/10 text-primary">
-                  <BookUser className="w-8 h-8" />
-              </div>
+    <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2">
+      <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-md space-y-6">
+          <div className="space-y-2 text-center">
+            <h1 className="text-3xl font-bold font-headline">{t('welcome_back')}</h1>
+            <p className="text-muted-foreground">{t('login_description')}</p>
           </div>
-          <CardTitle className="text-3xl font-headline">{t('welcome_back')}</CardTitle>
-          <CardDescription>{t('login_description')}</CardDescription>
-        </CardHeader>
-        <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
@@ -113,16 +107,23 @@ export default function LoginPage() {
               </Button>
             </form>
           </Form>
-        </CardContent>
-        <CardFooter className="flex justify-center">
-          <p className="text-sm text-muted-foreground">
+          <div className="mt-4 text-center text-sm">
             {t('dont_have_account')}{' '}
-            <Button variant="link" asChild className="p-0">
-              <Link href="/signup">{t('signup')}</Link>
-            </Button>
-          </p>
-        </CardFooter>
-      </Card>
+            <Link href="/signup" className="underline font-medium">
+              {t('signup')}
+            </Link>
+          </div>
+        </div>
+      </div>
+      <div className="hidden bg-secondary lg:flex items-center justify-center flex-col text-center p-12">
+        <div className="p-4 border-4 border-primary/20 rounded-full bg-primary/10 text-primary mb-6">
+            <BookUser className="w-12 h-12" />
+        </div>
+        <h2 className="text-4xl font-bold font-headline text-primary">Achievo</h2>
+        <p className="mt-4 text-lg max-w-md text-muted-foreground">
+          Your central hub to manage and showcase your academic and professional achievements.
+        </p>
+      </div>
     </div>
   );
 }

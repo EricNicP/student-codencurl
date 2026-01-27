@@ -16,9 +16,6 @@ export default {
       },
     },
     extend: {
-      boxShadow: {
-        'neon-glow': '0 0 5px hsl(var(--primary)/0.6), 0 0 8px hsl(var(--primary)/0.4)',
-      },
       fontFamily: {
         body: ['Inter', 'sans-serif'],
         headline: ['Space Grotesk', 'sans-serif'],

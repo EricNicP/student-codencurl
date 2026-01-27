@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Button } from '@/components/ui/button';
@@ -76,144 +75,146 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-background via-secondary/20 to-background p-4">
-      <Card className="w-full max-w-md border-primary/20 shadow-lg shadow-primary/10">
-        <CardHeader className="text-center">
-            <div className="flex justify-center mb-4">
-                <div className="p-3 border rounded-full bg-primary/10 text-primary">
-                    <BookUser className="w-8 h-8" />
-                </div>
+    <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2">
+       <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-md space-y-6">
+            <div className="space-y-2 text-center">
+                <h1 className="text-3xl font-bold font-headline">{t('create_account')}</h1>
+                <p className="text-muted-foreground">{t('signup_description')}</p>
             </div>
-          <CardTitle className="text-3xl font-headline">{t('create_account')}</CardTitle>
-          <CardDescription>{t('signup_description')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="fullName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('full_name')}</FormLabel>
-                    <FormControl>
-                      <Input type="text" placeholder="Jane Doe" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('email')}</FormLabel>
-                    <FormControl>
-                      <Input type="email" placeholder="jane.doe@example.com" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('password')}</FormLabel>
-                    <FormControl>
-                      <Input type="password" placeholder="••••••••" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-               <FormField
-                control={form.control}
-                name="branch"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('branch')}</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value} suppressHydrationWarning>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder={t('select_branch_placeholder')} />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                          <SelectItem value="Computer">Computer</SelectItem>
-                          <SelectItem value="Mechanical">Mechanical</SelectItem>
-                          <SelectItem value="ECE">ECE</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-               <FormField
-                control={form.control}
-                name="semester"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('semester')}</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value} suppressHydrationWarning>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder={t('select_semester_placeholder')} />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {Array.from({ length: 8 }, (_, i) => i + 1).map((sem) => (
-                            <SelectItem key={sem} value={String(sem)}>{sem}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('phone_number')}</FormLabel>
-                    <FormControl>
-                      <Input type="tel" placeholder="555-123-4567" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="interests"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('interests')}</FormLabel>
-                    <FormControl>
-                      <Input type="text" placeholder="Data Science, Photography" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                 {form.formState.isSubmitting ? t('creating_account_progress') : t('signup')}
-              </Button>
-            </form>
-          </Form>
-        </CardContent>
-        <CardFooter className="flex justify-center">
-          <p className="text-sm text-muted-foreground">
-            {t('already_have_account')}{' '}
-            <Button variant="link" asChild className="p-0">
-              <Link href="/login">{t('login')}</Link>
-            </Button>
-          </p>
-        </CardFooter>
-      </Card>
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="fullName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('full_name')}</FormLabel>
+                        <FormControl>
+                          <Input type="text" placeholder="Jane Doe" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('email')}</FormLabel>
+                        <FormControl>
+                          <Input type="email" placeholder="jane.doe@example.com" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('password')}</FormLabel>
+                        <FormControl>
+                          <Input type="password" placeholder="••••••••" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                   <FormField
+                    control={form.control}
+                    name="branch"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('branch')}</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value} suppressHydrationWarning>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder={t('select_branch_placeholder')} />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                              <SelectItem value="Computer">Computer</SelectItem>
+                              <SelectItem value="Mechanical">Mechanical</SelectItem>
+                              <SelectItem value="ECE">ECE</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                   <FormField
+                    control={form.control}
+                    name="semester"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('semester')}</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value} suppressHydrationWarning>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder={t('select_semester_placeholder')} />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {Array.from({ length: 8 }, (_, i) => i + 1).map((sem) => (
+                                <SelectItem key={sem} value={String(sem)}>{sem}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('phone_number')}</FormLabel>
+                        <FormControl>
+                          <Input type="tel" placeholder="555-123-4567" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="interests"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('interests')}</FormLabel>
+                        <FormControl>
+                          <Input type="text" placeholder="Data Science, Photography" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+                     {form.formState.isSubmitting ? t('creating_account_progress') : t('signup')}
+                  </Button>
+                </form>
+            </Form>
+            <div className="mt-4 text-center text-sm">
+                {t('already_have_account')}{' '}
+                <Link href="/login" className="underline font-medium">
+                  {t('login')}
+                </Link>
+            </div>
+        </div>
+      </div>
+      <div className="hidden bg-secondary lg:flex items-center justify-center flex-col text-center p-12">
+        <div className="p-4 border-4 border-primary/20 rounded-full bg-primary/10 text-primary mb-6">
+            <BookUser className="w-12 h-12" />
+        </div>
+        <h2 className="text-4xl font-bold font-headline text-primary">Achievo</h2>
+        <p className="mt-4 text-lg max-w-md text-muted-foreground">
+          Your central hub to manage and showcase your academic and professional achievements.
+        </p>
+      </div>
     </div>
   );
 }
