@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast"
 import { db } from "@/lib/firebase"
 import { Gpa, Attendance, AcademicCoachOutput, ChatMessage } from "@/lib/types"
 import { onValue, ref } from "firebase/database"
-import { Loader2, Sparkles, BrainCircuit, CheckCircle, Target, Bot, Send } from "lucide-react"
+import { Loader2, Sparkles, BrainCircuit, CheckCircle, Target, Bot, Send, Youtube } from "lucide-react"
 import { useLanguage } from "@/contexts/LanguageContext"
 import { academicCoach } from "@/ai/flows/academic-coach-flow"
 import { academicChatbot } from "@/ai/flows/academic-chatbot-flow"
@@ -151,7 +151,7 @@ export default function CoachPage() {
                 gpaRecords,
                 attendanceRecords,
             });
-            setMessages(prev => [...prev, { role: 'model', content: result.content }]);
+            setMessages(prev => [...prev, { role: 'model', content: result.content, videoSuggestions: result.videoSuggestions }]);
         } catch (error) {
             console.error("Chatbot failed:", error);
             setMessages(prev => [...prev, { role: 'model', content: "Sorry, I'm having trouble connecting right now. Please try again later." }]);
@@ -246,12 +246,25 @@ export default function CoachPage() {
                                         {messages.map((message, index) => (
                                             <div key={index} className={cn("flex items-end gap-2", message.role === 'user' ? 'justify-end' : 'justify-start')}>
                                                 {message.role === 'model' && (
-                                                    <Avatar className="h-8 w-8">
+                                                    <Avatar className="h-8 w-8 flex-shrink-0 self-start">
                                                         <AvatarFallback><Bot className="w-5 h-5" /></AvatarFallback>
                                                     </Avatar>
                                                 )}
                                                 <div className={cn("max-w-[75%] rounded-lg px-4 py-2", message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
                                                     <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                                                    {message.videoSuggestions && message.videoSuggestions.length > 0 && (
+                                                        <div className="mt-4">
+                                                            <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
+                                                                <Youtube className="w-5 h-5 text-red-500" />
+                                                                {t('video_suggestions')}
+                                                            </h4>
+                                                            <ul className="space-y-1 list-disc list-inside text-sm text-muted-foreground">
+                                                                {message.videoSuggestions.map((suggestion, i) => (
+                                                                    <li key={i}>{suggestion}</li>
+                                                                ))}
+                                                            </ul>
+                                                        </div>
+                                                    )}
                                                 </div>
                                             </div>
                                         ))}

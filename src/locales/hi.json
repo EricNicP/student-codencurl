@@ -250,5 +250,6 @@
   "select_semester_placeholder": "अपना सेमेस्टर चुनें",
   "Computer": "कंप्यूटर",
   "Mechanical": "मैकेनिकल",
-  "ECE": "ईसीई"
+  "ECE": "ईसीई",
+  "video_suggestions": "सहायक वीडियो सुझाव"
 }

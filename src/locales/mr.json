@@ -250,5 +250,6 @@
   "select_semester_placeholder": "आपले सत्र निवडा",
   "Computer": "संगणक",
   "Mechanical": "मेकॅनिकल",
-  "ECE": "ईसीई"
+  "ECE": "ईसीई",
+  "video_suggestions": "उपयुक्त व्हिडिओ सूचना"
 }

@@ -250,5 +250,6 @@
   "select_semester_placeholder": "Select your semester",
   "Computer": "Computer",
   "Mechanical": "Mechanical",
-  "ECE": "ECE"
+  "ECE": "ECE",
+  "video_suggestions": "Helpful Video Suggestions"
 }

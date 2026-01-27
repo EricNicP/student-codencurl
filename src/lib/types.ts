@@ -100,6 +100,7 @@ export interface ResumeImpactScore {
 export interface ChatMessage {
     role: 'user' | 'model';
     content: string;
+    videoSuggestions?: string[];
 }
 
 export interface GeneratedPortfolio {

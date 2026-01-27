@@ -22,6 +22,7 @@ export type AcademicChatbotInput = z.infer<
 
 const AcademicChatbotOutputSchema = z.object({
   content: z.string().describe("The chatbot's response."),
+  videoSuggestions: z.array(z.string()).optional().describe("A list of 2-3 relevant YouTube video titles for the user to look up if the query is about an academic concept."),
 });
 export type AcademicChatbotOutput = z.infer<
   typeof AcademicChatbotOutputSchema
@@ -54,7 +55,7 @@ const prompt = ai.definePrompt({
 
       Conversation History:
       {{#each history}}
-        {{role}}: {{{content}}}
+        {{this.role}}: {{{this.content}}}
       {{/each}}
 
       Instructions:
@@ -62,7 +63,8 @@ const prompt = ai.definePrompt({
       2.  **Be Conversational**: Maintain a friendly and supportive tone.
       3.  **Provide Actionable Advice**: Give concrete, actionable steps whenever possible.
       4.  **Keep it Concise**: Provide clear and concise answers.
-      5.  **Answer the User's Latest Query**: Respond directly to the last user message in the history.
+      5.  **Suggest Videos**: If the user's query is about learning an academic topic or concept, provide a list of 2-3 relevant and helpful YouTube video titles in the 'videoSuggestions' field. Do not provide links, only the titles.
+      6.  **Answer the User's Latest Query**: Respond directly to the last user message in the history.
       `,
 });
 
