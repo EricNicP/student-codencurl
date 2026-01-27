@@ -8,3 +8,4 @@ import '@/ai/flows/academic-coach-flow';
 import '@/ai/flows/exam-study-plan-flow';
 import '@/ai/flows/resume-impact-score-flow';
 import '@/ai/flows/academic-chatbot-flow';
+import '@/ai/flows/career-chatbot-flow';
