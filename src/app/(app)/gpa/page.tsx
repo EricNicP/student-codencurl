@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useAuth } from "@/contexts/AuthContext"
@@ -260,7 +261,7 @@ export default function GpaPage() {
             {gpaRecords.length > 0 ? (
                 <div className="space-y-4">
                 {gpaRecords.sort((a,b) => b.semester.localeCompare(a.semester)).map(record => (
-                    <Card key={record.id}>
+                    <Card key={record.id} className="bg-green-100 dark:bg-green-900/50 border-2 border-black">
                     <CardContent className="p-4 flex justify-between items-center">
                         <div>
                           <p className="font-medium">{record.semester}</p>
