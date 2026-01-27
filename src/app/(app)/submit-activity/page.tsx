@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -74,6 +75,7 @@ export default function SubmitActivityPage() {
     defaultValues: {
       title: "",
       description: "",
+      type: undefined,
       institutionName: "",
       place: "",
     },
@@ -191,9 +193,9 @@ export default function SubmitActivityPage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t('activity_type')}</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
-                          <SelectTrigger>
+                          <SelectTrigger suppressHydrationWarning>
                             <SelectValue placeholder={t('select_activity_type_placeholder')} />
                           </SelectTrigger>
                         </FormControl>
@@ -327,3 +329,5 @@ export default function SubmitActivityPage() {
     </div>
   )
 }
+
+    

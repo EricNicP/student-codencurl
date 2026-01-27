@@ -39,6 +39,7 @@ export default function SignUpPage() {
       password: '',
       phone: '',
       interests: '',
+      semester: undefined,
     },
   });
 
@@ -132,9 +133,9 @@ export default function SignUpPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t('semester')}</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger suppressHydrationWarning>
                           <SelectValue placeholder={t('select_semester_placeholder')} />
                         </SelectTrigger>
                       </FormControl>
@@ -192,3 +193,5 @@ export default function SignUpPage() {
     </div>
   );
 }
+
+    

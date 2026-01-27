@@ -214,7 +214,7 @@ export default function AttendancePage() {
         <CardContent>
             <div className="max-w-xs">
                 <Select value={selectedSemester} onValueChange={setSelectedSemester} disabled={!profile}>
-                    <SelectTrigger>
+                    <SelectTrigger suppressHydrationWarning>
                         <SelectValue placeholder={t('semester_selection')} />
                     </SelectTrigger>
                     <SelectContent>
@@ -382,3 +382,5 @@ export default function AttendancePage() {
     </div>
   )
 }
+
+    

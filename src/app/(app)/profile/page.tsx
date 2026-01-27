@@ -375,7 +375,7 @@ export default function ProfilePage() {
                           <FormLabel>{t('semester')}</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
-                              <SelectTrigger>
+                              <SelectTrigger suppressHydrationWarning>
                                 <SelectValue placeholder={t('select_semester_placeholder')} />
                               </SelectTrigger>
                             </FormControl>
@@ -472,3 +472,5 @@ export default function ProfilePage() {
     </div>
   )
 }
+
+    
