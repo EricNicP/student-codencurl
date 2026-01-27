@@ -233,7 +233,7 @@ export default function PortfolioPage() {
     return (
         <div className="container mx-auto space-y-6">
             {!savedPortfolio && (
-                <Card>
+                <Card className="border-2 border-blue-500 bg-blue-100 dark:bg-blue-900/50">
                     <CardHeader>
                         <CardTitle className="text-2xl font-headline flex items-center gap-3">
                             <FileText className="w-8 h-8 text-primary" />
@@ -316,7 +316,7 @@ export default function PortfolioPage() {
             )}
 
             {isGenerating && !savedPortfolio && (
-                 <Card>
+                 <Card className="border-2 border-blue-500 bg-blue-100 dark:bg-blue-900/50">
                     <CardHeader>
                         <Skeleton className="h-8 w-1/3" />
                     </CardHeader>
@@ -327,7 +327,7 @@ export default function PortfolioPage() {
             )}
 
             {portfolioHtml && (
-                <Card>
+                <Card className="border-2 border-blue-500 bg-blue-100 dark:bg-blue-900/50">
                     <CardHeader className="flex flex-row items-center justify-between">
                         <div>
                             <CardTitle>{savedPortfolio ? t('your_portfolio') : t('your_generated_portfolio')}</CardTitle>
